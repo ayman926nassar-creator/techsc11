@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة تكنولوجيا ١١ التفاعلية | منهج فلسطين</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Pulse badge */
+        .badge-pop {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        /* Responsive safety fixes */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        #main-content > div {
+            max-width: 100%;
+            min-width: 0;
+        }
+        code {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+        table th, table td {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-brand-900 via-brand-700 to-indigo-800 p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl p-6 sm:p-8 fade-in my-auto">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-100 text-brand-700 text-3xl mb-3 shadow-inner">
+                    💻
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">منصة تكنولوجيا ١١ التفاعلية</h1>
+                <p class="text-slate-500 mt-1 text-sm sm:text-base">الصف الحادي عشر العلمي والصناعي • دولة فلسطين 🇵🇸</p>
+            </div>
+
+            <!-- New Student Form -->
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="student-name-input" class="block text-sm font-bold text-slate-700 mb-1.5">أدخل اسمك لبدء رحلة التعلم:</label>
+                    <input type="text" id="student-name-input" required placeholder="مثال: أحمد محمود خليل"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 outline-none transition text-slate-800 font-semibold">
+                </div>
+                <button type="submit"
+                    class="w-full bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-xl shadow-lg shadow-brand-500/30 transition flex items-center justify-center gap-2 text-lg">
+                    <span>دخول إلى المنصة</span>
+                    <span>🚀</span>
+                </button>
+            </form>
+
+            <!-- Existing Students List -->
+        <!--    <div id="existing-students-container" class="mt-8 pt-6 border-t border-slate-100 hidden">    -->
+            <!--    <h3 class="text-sm font-bold text-slate-500 mb-3 flex items-center gap-2"> -->
+                <!--    <span>👥</span> -->
+                <!--    <span>أو اختر طالباً مسجلاً مسبقاً:</span>  -->
+            <!--    </h3>  -->
+            <!--    <div id="existing-students-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+             </div>   -->  
+        <!--    </div>     -->
+            
+
+            <!-- Teacher Access from Login Screen (Protected by Password) -->
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-400 font-semibold">متابعة درجات الطلاب وسجلاتهم</span>
+                <button type="button" onclick="openTeacherPasscodeModal()"
+                    class="text-xs sm:text-sm font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                    <span>🔐</span>
+                    <span>لوحة المعلم</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP LAYOUT ==================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen">
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 min-h-[4rem] flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="القائمة">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="flex items-center gap-2 cursor-pointer" onclick="showView('dashboard')">
+                        <span class="text-2xl">🎓</span>
+                        <div class="hidden sm:block leading-tight">
+                            <div class="font-extrabold text-brand-800 text-base">تكنولوجيا ١١</div>
+                            <div class="text-[11px] text-slate-500 font-semibold">المنصة التفاعلية</div>
+                        </div>
+                    </div>
+                    <!-- Cloud Sync Status Pill -->
+                    <div id="cloud-status-badge" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span id="cloud-status-text">متصل بـ Firestore</span>
+                    </div>
+                </div>
+
+                <!-- Student Welcome & Quick Actions -->
+                <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+                    <div class="hidden md:flex items-center gap-2 bg-brand-50 text-brand-800 px-3 py-1.5 rounded-full border border-brand-100">
+                        <span class="text-sm">👋</span>
+                        <span id="header-student-name" class="font-bold text-xs sm:text-sm truncate max-w-[140px]">الطالب</span>
+                    </div>
+                    <button onclick="showView('dashboard')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        📊 لوحتي
+                    </button>
+                    <button id="header-teacher-btn" onclick="handleTeacherNavClick()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                        🔐 لوحة المعلم
+                    </button>
+                    <button id="header-lock-teacher-btn" onclick="lockTeacherMode()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                        🔒 قفل المعلم
+                    </button>
+                    <button onclick="openSwitchStudent()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition">
+                        🔄 تبديل
+                    </button>
+                    
+     
+                    
+                    <button type="button" onclick="logoutStudent()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                        🚪 تسجيل خروج
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 flex max-w-7xl w-full mx-auto relative min-w-0">
+            <!-- Sidebar Navigation -->
+            <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 max-w-[85vw] bg-white border-l border-slate-200 transform translate-x-full lg:translate-x-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:shrink-0 transition-transform duration-300 ease-in-out flex flex-col shadow-xl lg:shadow-none">
+                <div class="p-4 border-b border-slate-100 flex items-center justify-between lg:hidden">
+                    <span class="font-extrabold text-brand-800">فهرس الوحدات</span>
+                    <button id="close-sidebar-btn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+                </div>
+
+                <!-- Progress mini card -->
+                <div class="p-4 bg-gradient-to-l from-brand-50 to-indigo-50 border-b border-brand-100">
+                    <div class="flex justify-between items-center text-xs font-bold text-brand-900 mb-1.5">
+                        <span>تقدمك الإجمالي</span>
+                        <span id="sidebar-progress-pct">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-brand-100">
+                        <div id="sidebar-progress-bar" class="h-full bg-gradient-to-l from-brand-600 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Navigation List -->
+                <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-4">
+                    <!-- Populated dynamically by JS -->
+                </nav>
+            </aside>
+
+            <!-- Backdrop for mobile sidebar -->
+            <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+            <!-- Main Content Area -->
+            <main id="main-content" class="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 w-full overflow-x-hidden">
+                <!-- Dynamic views injected here -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Teacher Password Modal -->
+    <div id="teacher-passcode-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="p-5 bg-gradient-to-l from-indigo-900 via-brand-800 to-brand-700 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🔐</span>
+                    <h3 class="font-extrabold text-lg">دخول لوحة المعلم</h3>
+                </div>
+                <button type="button" onclick="closeTeacherPasscodeModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold transition">✕</button>
+            </div>
+            <form id="teacher-passcode-form" class="p-6 space-y-4">
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    هذه اللوحة مخصصة للمعلم لمتابعة درجات الطلاب وتفاصيل حلهم. أدخل كلمة المرور السرية للوصول إلى سجل الطلاب.
+                </p>
+                <div>
+                    <label for="teacher-passcode-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">كلمة مرور المعلم</label>
+                    <input type="password" id="teacher-passcode-input" required placeholder="أدخل كلمة المرور"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 outline-none text-sm font-bold text-slate-800">
+                    <p id="teacher-passcode-error" class="hidden text-xs font-extrabold text-rose-600 mt-1.5">
+                        ❌ كلمة المرور غير صحيحة، حاول مرة أخرى.
+                    </p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeTeacherPasscodeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
+                        فتح لوحة المعلم
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Details Modal (Teacher Dashboard) -->
+    <div id="student-details-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+        <div id="student-details-card" class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden fade-in my-auto max-h-[90vh] flex flex-col">
+            <!-- Populated dynamically -->
+        </div>
+    </div>
+
+    <!-- Custom Toast / Message Box (No alert/confirm) -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-bold border border-slate-700">
+            <span id="toast-icon">✅</span>
+            <span id="toast-message">تم الحفظ بنجاح</span>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION DATA & CORE LOGIC ==================== -->
+    <script>
+        // غيّري كلمة مرور المعلم هنا قبل نشر الرابط للطلاب
+        const TEACHER_PASSCODE = '1983';
+        const TEACHER_SESSION_KEY = 'pal_tech11_teacher_unlocked_v1';
+
+        // ------------------------------------------------------------
+        // 1. CURRICULUM DATA (Matches "تكنولوجيا علمي ١١ متمازجة.pdf")
+        // ------------------------------------------------------------
+        const CURRICULUM = [
+            {
+                id: 'unit1',
+                title: 'الوحدة الأولى: قواعد البيانات وبرمجتها',
+                shortTitle: 'قواعد البيانات',
+                icon: '🗄️',
+                badgeName: 'خبير قواعد البيانات',
+                color: 'blue',
+                lessons: [
+                    {
+                        id: 'u1_l1',
+                        title: 'الدرس الأول: قواعد البيانات',
+                        objectives: [
+                            'التمييز بين مفهوم البيانات (Data) والمعلومات (Information).',
+                            'التمييز بين قواعد البيانات التقليدية والحديثة من حيث أشكال البيانات المخزنة فيها، مع ذكر أمثلة لكل منها.',
+                            'تعداد وشرح خصائص قواعد البيانات المحوسبة مقارنة بالملفات الورقية.',
+                            'التعرف على نظم إدارة قواعد البيانات (DBMS) ومستوياتها الثلاثة ومكوناتها.',
+                            'تصنيف مستخدمي قواعد البيانات ونماذجها (الهرمي، الشبكي، العلائقي).'
+                        ],
+                        summary: [
+                            {
+                                heading: 'البيانات مقابل المعلومات',
+                                icon: '📌',
+                                points: [
+                                    '<strong>البيانات (Data):</strong> حقائق أولية غير منتظمة ودون معنى، تحتاج للمعالجة (نصوص، أرقام، صور).',
+                                    '<strong>المعلومات (Information):</strong> بيانات تم تجميعها وتنظيمها ومعالجتها لتعطي دلالة ومعنى مفيد.'
+                                ]
+                            },
+                            {
+                                heading: 'قواعد البيانات التقليدية والحديثة',
+                                icon: '🗂️',
+                                points: [
+                                    '<strong>قواعد البيانات التقليدية:</strong> تخزّن معظم البيانات بصورة نصية أو رقمية، مثل بيانات إيداع الأموال وسحبها في البنك، وبيانات الحجوزات والمشتريات.',
+                                    '<strong>قواعد البيانات الحديثة:</strong> تتعامل مع بيانات غير تقليدية ومتنوعة، مثل المنشورات والتغريدات والصور ومقاطع الفيديو وبيانات محركات البحث والنظم الجغرافية.',
+                                    '<strong>الفرق من حيث شكل البيانات:</strong> تركز القواعد التقليدية على البيانات النصية والرقمية، بينما تستوعب القواعد الحديثة أشكالاً متنوعة من البيانات، وتحتاج إلى أنظمة إدارة وتخزين ومعدات أكبر وأكثر تعقيداً.'
+                                ]
+                            },
+                            {
+                                heading: 'خصائص قواعد البيانات المحوسبة',
+                                icon: '✨',
+                                points: [
+                                    '<strong>تجنب التكرار (Redundancy):</strong> تخزين البيانات في قاعدة مركزية واحدة لتفادي تكرارها في عدة أقسام.',
+                                    '<strong>التطابق والتناسق (Consistency):</strong> ضمان أن أي تعديل ينعكس بشكل صحيح وموحد (مثال: توحيد كتابة "أحمد" دون اختلاف الهمزة).',
+                                    '<strong>مشاركة البيانات (Sharing):</strong> إتاحة الوصول للبيانات للمصرح لهم من أقسام متعددة في آن واحد.',
+                                    '<strong>الخصوصية والأمن (Privacy & Security):</strong> عبر <em>المصادقة (Authentication)</em> كاسم المستخدم وكلمة المرور، و<em>التفويض (Authorization)</em> بتحديد الصلاحيات.',
+                                    '<strong>استقلالية البيانات (Data Independence):</strong> فصل البيانات عن البرامج المعالجة لها (استقلالية منطقية وفيزيائية).',
+                                    '<strong>التكامل المرجعي (Referential Integrity):</strong> ترابط الجداول عبر المفاتيح (تتالي التحديث وتتالي الحذف).'
+                                ]
+                            },
+                            {
+                                heading: 'نظم إدارة قواعد البيانات (DBMS) ومستوياتها',
+                                icon: '🏗️',
+                                points: [
+                                    'برامج تنظم البيانات وتتيح الإضافة والتعديل والحذف والاسترجاع (مثل: Access, Oracle, SQL Server).',
+                                    '<strong>المستوى الداخلي (الفيزيائي):</strong> يصف طريقة تخزين البيانات في وسائط التخزين ولغة الآلة.',
+                                    '<strong>المستوى المنطقي (Logical):</strong> يصف بنية قاعدة البيانات، الحقول، العلاقات، والقيود.',
+                                    '<strong>المستوى الخارجي (External):</strong> يصف المشاهد (Views) المعروضة للمستخدم النهائي.'
+                                ]
+                            },
+                            {
+                                heading: 'مكونات أنظمة قواعد البيانات والمستخدمون',
+                                icon: '👥',
+                                points: [
+                                    '<strong>المكونات المادية:</strong> الحاسبات، الخوادم، الطابعات، وسائط التخزين.',
+                                    '<strong>المكونات البرمجية:</strong> أنظمة التشغيل، برمجيات قواعد البيانات (SQL, Backup)، البرمجيات التطبيقية.',
+                                    '<strong>المستخدم غير المباشر:</strong> مدير قواعد البيانات (DBA)، المصمم والمحلل، المبرمجون.',
+                                    '<strong>المستخدم المباشر:</strong> المستخدم النهائي (End User).'
+                                ]
+                            },
+                            {
+                                heading: 'نماذج قواعد البيانات ومكونات العلائقي',
+                                icon: '🧩',
+                                points: [
+                                    '<strong>النموذج الهرمي:</strong> يبنى من الأعلى للأسفل (علاقة أب بابن).',
+                                    '<strong>النموذج الشبكي:</strong> سلاسل مترابطة تعتمد على المالكين (Owners) والمستخدمين (Users).',
+                                    '<strong>النموذج العلائقي (الأكثر انتشاراً):</strong> يتكون من <em>كيان (Entity / جدول)</em>، و<em>صفة (Attribute / حقل أو عمود)</em>، و<em>علاقة (Relation)</em>، وكل صف يمثل <em>سجلاً (Record)</em>.'
+                                ]
+                            }
+                        ],
+                        exercises: [
+                            {
+                                id: 'u1_l1_ex0',
+                                question: 'أيّ العبارات الآتية تميّز قواعد البيانات الحديثة عن التقليدية من حيث شكل البيانات؟',
+                                options: ['تخزّن النصوص والأرقام فقط', 'تتعامل مع النصوص والأرقام والصور ومقاطع الفيديو وبيانات متنوعة أخرى', 'لا تخزّن إلا البيانات الورقية', 'لا تحتاج إلى أنظمة تخزين وإدارة'],
+                                answer: 1,
+                                explanation: 'تتعامل قواعد البيانات الحديثة مع أشكال متنوعة من البيانات، مثل المنشورات والتغريدات والصور ومقاطع الفيديو وبيانات محركات البحث والنظم الجغرافية، بخلاف تركيز القواعد التقليدية على البيانات النصية أو الرقمية.'
+                            },
+                            {
+                                id: 'u1_l1_ex1',
+                                question: 'عملية تحديد الصلاحيات (قراءة فقط أو تعديل وحذف) للمستخدمين من قبل مدير النظام تُسمى:',
+                                options: ['المصادقة (Authentication)', 'التفويض (Authorization)', 'التكامل المرجعي', 'الاستقلالية الفيزيائية'],
+                                answer: 1,
+                                explanation: 'التفويض (Authorization) يحدد الصلاحيات المسموحة للمستخدم، بينما المصادقة (Authentication) تتحقق من هوية المستخدم عند الدخول.'
+                            },
+                            {
+                                id: 'u1_l1_ex1b',
+                                question: 'يريد بنك تخزين أرقام الحسابات وأسماء العملاء وعمليات الإيداع والسحب. أي نوع من البيانات يوضح المثال وفق عرض الكتاب؟',
+                                options: ['بيانات تقليدية نصية أو رقمية', 'بيانات حديثة مثل مقاطع الفيديو', 'بيانات جغرافية فقط', 'بيانات غير قابلة للتخزين'],
+                                answer: 0,
+                                explanation: 'يعرض الكتاب الإيداع والسحب في البنك مثالاً على التعامل مع قواعد البيانات التقليدية التي تخزّن معظم بياناتها بصورة نصية أو رقمية.'
+                            },
+                            {
+                                id: 'u1_l1_ex2',
+                                question: 'في النموذج العلائقي، يُمثل كل "صف" في الجدول مفهوماً يُعرف باسم:',
+                                options: ['الحقل (Field)', 'الكيان (Entity)', 'السجل (Record)', 'المجال (Domain)'],
+                                answer: 2,
+                                explanation: 'مجموعة قيم الحقول لصف واحد داخل الجدول تسمى سجلاً (Record) أو مثيلاً (Instance).'
+                            },
+                            {
+                                id: 'u1_l1_ex2b',
+                                question: 'أي مجموعة من الآتية تمثل أمثلة على البيانات التي تتعامل معها قواعد البيانات الحديثة؟',
+                                options: ['أسماء العملاء وأرقام الحسابات فقط', 'المنشورات والتغريدات والصور ومقاطع الفيديو', 'أرقام الفواتير فقط', 'أسماء الموظفين فقط'],
+                                answer: 1,
+                                explanation: 'من أمثلة البيانات غير التقليدية التي أوردها الكتاب: المنشورات والتغريدات والصور ومقاطع الفيديو وبيانات محركات البحث والنظم الجغرافية.'
+                            },
+                            {
+                                id: 'u1_l1_ex3',
+                                question: 'أي من الآتية يمثل المستوى الذي يصف طريقة تخزين البيانات فعلياً على وسائط التخزين وتحويلها للغة الآلة؟',
+                                options: ['المستوى الخارجي', 'المستوى المنطقي', 'المستوى الداخلي (الفيزيائي)', 'مستوى التطبيقات'],
+                                answer: 2,
+                                explanation: 'المستوى الداخلي الفيزيائي هو المسؤول عن وصف التخزين الفعلي وأماكنه وأحجامه على الأقراص.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u1_l2',
+                        title: 'الدرس الثاني: تحليل قواعد البيانات',
+                        objectives: [
+                            'فهم خطوات تحليل النظام قبل تصميم وتنفيذ قاعدة البيانات.',
+                            'التمييز بين أنواع الصفات (البسيطة، المركبة، الوحيدة، المتعددة، المشتقة).',
+                            'تحديد المفتاح الأساسي والأجنبي والمركب في الجداول.',
+                            'تطبيق مفهوم التسوية (Normalization) ورسم نموذج ERD ومعالجة علاقة متعدد لمتعدد.'
+                        ],
+                        summary: [
+                            {
+                                heading: 'خطوات تحليل النظام',
+                                icon: '📋',
+                                points: [
+                                    '1. جمع البيانات (المقابلة الشخصية) ← 2. تحديد الكيانات والصفات.',
+                                    '3. رسم نموذج <strong>ERD</strong> ← 4. تحديد العلاقات بين الكيانات ← 5. التنفيذ البرمجي.'
+                                ]
+                            },
+                            {
+                                heading: 'أنواع الصفات والمفاتيح',
+                                icon: '🔑',
+                                points: [
+                                    '<strong>بسيطة / مركبة:</strong> لا تُجزأ (العمر) مقابل تُجزأ (الاسم الكامل).',
+                                    '<strong>وحيدة / متعددة القيم:</strong> قيمة واحدة (رقم الهوية) مقابل أكثر من قيمة (رقم الهاتف، البريد الإلكتروني).',
+                                    '<strong>مشتقة (Derived):</strong> تُحسب من صفات أخرى (العمر يُشتق من تاريخ الميلاد).',
+                                    '<strong>المفتاح الأساسي (PK):</strong> فريد ولا يتكرر ولا يقبل القيمة الفارغة (NULL) — قد يكون بسيطاً أو مركباً.',
+                                    '<strong>المفتاح الأجنبي (FK):</strong> مفتاح أساسي في جدول آخر، يُستخدم للربط ويسمح بالتكرار والقيمة الفارغة.'
+                                ]
+                            },
+                            {
+                                heading: 'التسوية (Normalization)',
+                                icon: '⚖️',
+                                points: [
+                                    'عملية فصل الجداول الكبيرة المليئة بالتكرار إلى جداول أصغر مترابطة لمنع تكرار البيانات (Data Redundancy) وعدم التناسق (Data Inconsistency).'
+                                ]
+                            },
+                            {
+                                heading: 'رموز ERD وأنواع العلاقات',
+                                icon: '📐',
+                                points: [
+                                    '<strong>المستطيل:</strong> الكيان | <strong>البيضاوي:</strong> صفة | <strong>بيضاوي مزدوج:</strong> متعددة القيم | <strong>بيضاوي متقطع:</strong> مشتقة | <strong>المعين:</strong> علاقة.',
+                                    '<strong>واحد لواحد (1:1):</strong> الدولة والرئيس.',
+                                    '<strong>واحد لمتعدد (1:∞):</strong> الأب والأطفال، القسم والمهندسون.',
+                                    '<strong>متعدد لمتعدد (∞:∞):</strong> الكتاب والمشترك. <em>لا تدعمها قواعد البيانات مباشرة</em>، فتُحلّل إلى علاقتي (1:∞) عبر <strong>كيان وسيط (جدول الوصلة)</strong>.'
+                                ]
+                            }
+                        ],
+                        exercises: [
+                            {
+                                id: 'u1_l2_ex1',
+                                question: 'ما نوع الصفة "عمر الطالب" إذا كان جدول الطالب يحتوي على "تاريخ الميلاد"؟',
+                                options: ['صفة متعددة القيم', 'صفة مشتقة (Derived)', 'صفة مركبة', 'مفتاح أجنبي'],
+                                answer: 1,
+                                explanation: 'العمر صفة مشتقة لأن قيمتها تُحسب من تاريخ الميلاد، ولا داعي لتخزينها كبيانات ثابتة.'
+                            },
+                            {
+                                id: 'u1_l2_ex2',
+                                question: 'مسألة تحليل: في نظام مكتبة، "المشترك يستعير عدة كتب، والكتاب يستعيره عدة مشتركين". كيف ننفذ هذه العلاقة في قاعدة البيانات؟',
+                                options: ['نربطهما بعلاقة 1:1 مباشرة', 'نحذف أحد الجدولين', 'ننشئ جدول وصلة (وسيط) يحولها لعلاقتي 1:∞', 'لا يمكن تنفيذها أبداً'],
+                                answer: 2,
+                                explanation: 'العلاقة من نوع متعدد إلى متعدد (∞:∞) تُحلل بإنشاء جدول وسيط يحتوي على المفتاحين الأساسيين كمفاتيح أجنبية ومفتاح أساسي مركب.'
+                            },
+                            {
+                                id: 'u1_l2_ex3',
+                                question: 'أي من الحقول التالية هو الأنسب ليكون مفتاحاً أساسياً (PK) في كيان "سيارة"؟',
+                                options: ['لون السيارة', 'رقم لوحة السيارة', 'اسم السائق', 'سنة الصنع'],
+                                answer: 1,
+                                explanation: 'رقم لوحة السيارة فريد لكل سيارة ولا يتكرر ولا يمكن أن يكون فارغاً، لذا يصلح مفتاحاً أساسياً.'
+                            }
+                        ]
+                    }
+                ],
+                quiz: {
+                    id: 'u1_quiz',
+                    title: 'اختبار الوحدة الأولى: قواعد البيانات وبرمجتها',
+                    questions: [
+                        { q: 'أيّ مما يأتي يعبّر عن الفرق في شكل البيانات بين قواعد البيانات التقليدية والحديثة؟', options: ['التقليدية تتعامل غالباً مع البيانات النصية والرقمية، والحديثة تتعامل أيضاً مع الصور والفيديو والمنشورات والبيانات المتنوعة', 'التقليدية تخزّن الصور والفيديو فقط، والحديثة تخزّن الأرقام فقط', 'لا يوجد اختلاف في أشكال البيانات بينهما', 'الحديثة لا تخزّن إلا النصوص'], answer: 0 },
+                        { q: 'ما هي أولى خطوات تحليل النظام؟', options: ['رسم نموذج ERD', 'تحديد كيانات النظام', 'كتابة برنامج SQL', 'حذف التكرار'], answer: 1 },
+                        { q: 'الترتيب الصحيح لمراحل تطور نماذج قواعد البيانات هو:', options: ['الشبكي، الهرمي، العلائقي', 'الهرمي، الشبكي، العلائقي', 'العلائقي، الهرمي، الشبكي', 'الورقي، العلائقي، الشبكي'], answer: 1 },
+                        { q: 'في مخطط ERD، يُمثّل "الكيان" باستخدام الشكل:', options: ['المعين', 'البيضاوي المزدوج', 'المستطيل', 'البيضاوي المتقطع'], answer: 2 },
+                        { q: 'من خصائص المفتاح الأساسي (Primary Key):', options: ['يسمح بالقيمة الفارغة ويتكرر', 'لا يقبل الفراغ ولا يتكرر', 'يقبل الفراغ ولا يتكرر', 'يكون دائماً صفة مشتقة'], answer: 1 },
+                        { q: 'صح أم خطأ: يمكن للمفتاح الأجنبي (FK) أن تتكرر قيمته في الجدول المرتبط.', options: ['صح', 'خطأ'], answer: 0 },
+                        { q: 'خاصية تعني فصل البيانات عن البرامج المعالجة لها هي:', options: ['تجنب التكرار', 'استقلالية البيانات', 'التفويض', 'التسوية'], answer: 1 }
+                    ]
+                }
+            },
+            {
+                id: 'unit2',
+                title: 'الوحدة الثانية: تطبيقات الأجهزة الذكية',
+                shortTitle: 'الأجهزة الذكية',
+                icon: '📱',
+                badgeName: 'مطور تطبيقات ذكية',
+                color: 'emerald',
+                lessons: [
+                    {
+                        id: 'u2_l1',
+                        title: 'الدرس الأول: أجهزة الهواتف الذكية',
+                        objectives: [
+                            'تصنيف الأجهزة الذكية حسب طبيعة الاستعمال ونظام التشغيل.',
+                            'المقارنة بين نظامي Android و iOS من حيث المطور والمتجر والانتشار.',
+                            'التعرف على تقنيات المستقبل: الأجهزة الملبوسة، الواقع الافتراضي VR، والواقع المعزز AR.',
+                            'فهم وظيفة مطور التطبيقات الذكية وطرق تحقيق الأرباح منها.'
+                        ],
+                        summary: [
+                            {
+                                heading: 'تصنيف الأجهزة الذكية وأنظمة التشغيل',
+                                icon: '📲',
+                                points: [
+                                    '<strong>حسب الاستعمال:</strong> هواتف ذكية (تتميز بالاتصال الخلوي) وأجهزة لوحية (شاشة أكبر للتصميم والتعليم والطب).',
+                                    '<strong>نظام أندرويد (Android):</strong> مجاني ومفتوح المصدر، تديره جوجل (اشترته عام 2005)، متجره <em>Google Play</em>، الأكثر انتشاراً عالمياً (فوق 75%).',
+                                    '<strong>نظام iOS:</strong> طورته شركة أبل (عام 2007) لأجهزة آيفون وآيباد، متجره <em>App Store</em>.'
+                                ]
+                            },
+                            {
+                                heading: 'الهواتف الذكية والمستقبل',
+                                icon: '🥽',
+                                points: [
+                                    '<strong>الأجهزة الملبوسة (Wearable Devices):</strong> مثل الساعات والنظارات الذكية المرتبطة لاسلكياً بالهاتف.',
+                                    '<strong>الواقع الافتراضي (VR):</strong> نقل المستخدم إلى عالم افتراضي ثلاثي الأبعاد عبر نظارات خاصة.',
+                                    '<strong>الواقع المعزز (AR):</strong> دمج العالم الواقعي بنماذج افتراضية آنياً عبر شاشة الهاتف (مثل تجربة الأثاث في الغرفة).'
+                                ]
+                            },
+                            {
+                                heading: 'وظيفة مطور تطبيقات الهواتف الذكية',
+                                icon: '💼',
+                                points: [
+                                    'أصبحت من أكثر الوظائف طلباً؛ ويمكن تطوير تطبيقات عبر منصات السحب والإفلات دون خبرة عميقة بلغات البرمجة.',
+                                    '<strong>طرق الربح:</strong> بيع التطبيق مباشرة، أو إطلاقه مجاناً مع إعلانات داخل التطبيق، أو مزايا إضافية مدفوعة (In-App Purchases).'
+                                ]
+                            }
+                        ],
+                        exercises: [
+                            {
+                                id: 'u2_l1_ex1',
+                                question: 'التقنية التي تدمج العالم الواقعي الذي نعيش فيه بنماذج افتراضية آنياً عبر شاشة الهاتف تُسمى:',
+                                options: ['الواقع الافتراضي (VR)', 'الواقع المعزز (AR)', 'الحوسبة السحابية', 'الأجهزة الملبوسة'],
+                                answer: 1,
+                                explanation: 'الواقع المعزز (Augmented Reality) يضيف عناصر افتراضية فوق صورة الواقع الحقيقي.'
+                            },
+                            {
+                                id: 'u2_l1_ex2',
+                                question: 'أي من الأنظمة التالية يُعد نظاماً مجانياً ومفتوح المصدر تديره شركة جوجل؟',
+                                options: ['iOS', 'Windows Phone', 'Android', 'Symbian'],
+                                answer: 2,
+                                explanation: 'نظام أندرويد (Android) هو نظام مفتوح المصدر تديره جوجل ويمتلك أكبر حصة سوقية.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u2_l2',
+                        title: 'الدرس الثاني: تطبيقات الهواتف الذكية (App Inventor)',
+                        objectives: [
+                            'فهم مبدأ تطوير التطبيقات بدون كتابة كود برمجي (السحب والإفلات واللبنات).',
+                            'التمييز بين برنامجي Scratch و MIT App Inventor.',
+                            'التعرف على واجهتي Designer و Blocks في برنامج App Inventor.',
+                            'تحديد وظائف أدوات الرسم والتحريك: Canvas، Ball، ImageSprite.'
+                        ],
+                        summary: [
+                            {
+                                heading: 'تطوير التطبيقات دون كود برمجي',
+                                icon: '🧱',
+                                points: [
+                                    '<strong>Scratch:</strong> طورته MIT، يدعم العربية تماماً، وتعمل تطبيقاته على <em>الحاسوب الشخصي</em>.',
+                                    '<strong>MIT App Inventor:</strong> بدأته جوجل ثم تحول لـ MIT، وتعمل تطبيقاته على <em>أجهزة أندرويد</em>.',
+                                    'الرابط المباشر للعمل أونلاين: <code>ai2.appinventor.mit.edu</code> (يحتاج بيئة Java للعمل دون إنترنت).'
+                                ]
+                            },
+                            {
+                                heading: 'واجهتا برنامج App Inventor',
+                                icon: '🎨',
+                                points: [
+                                    '<strong>واجهة التصميم (Designer):</strong> لبناء الشكل العام للتطبيق بالسحب والإفلات وتعديل الخصائص (Properties).',
+                                    '<strong>واجهة اللبنات (Blocks):</strong> لبرمجة منطق التطبيق بتجميع القطع البرمجية الجاهزة (الأحداث، التحكم، المنطق، الرياضيات).'
+                                ]
+                            },
+                            {
+                                heading: 'نشاط المدن الفلسطينية وأهم الأدوات',
+                                icon: '🗺️',
+                                points: [
+                                    '<strong>Canvas (لوحة الرسم):</strong> تُدرج من Drawing and Animation وتكون خلفية للخارطة والنقاط.',
+                                    '<strong>Ball (النقطة):</strong> تمثل موقع المدينة (تُضبط خاصية Radius مثلاً 5).',
+                                    '<strong>ImageSprite:</strong> صورة متحركة/تفاعلية تُدرج داخل Canvas (تُستخدم لعرض صور المدن وإخفائها بخاصية Visible = true/false).'
+                                ]
+                            }
+                        ],
+                        exercises: [
+                            {
+                                id: 'u2_l2_ex1',
+                                question: 'لإدراج أداة ImageSprite في برنامج App Inventor، يجب وضعها داخل أداة:',
+                                options: ['Button', 'Label', 'Canvas', 'TextBox'],
+                                answer: 2,
+                                explanation: 'أداتا Ball و ImageSprite لا تعملان إلا داخل لوحة الرسم Canvas.'
+                            },
+                            {
+                                id: 'u2_l2_ex2',
+                                question: 'الواجهة المستخدمة لبرمجة الأحداث مثل "عند النقر على الزر أظهر الصورة" هي:',
+                                options: ['واجهة Designer', 'واجهة Blocks', 'متجر Google Play', 'موجه الأوامر CMD'],
+                                answer: 1,
+                                explanation: 'واجهة Blocks مخصصة لتركيب اللبنات البرمجية والتحكم بالأحداث والمنطق.'
+                            }
+                        ]
+                    }
+                ],
+                quiz: {
+                    id: 'u2_quiz',
+                    title: 'اختبار الوحدة الثانية: تطبيقات الأجهزة الذكية',
+                    questions: [
+                        { q: 'يُعد متجر App Store المتجر الرسمي لنظام:', options: ['Android', 'iOS', 'Windows', 'Linux'], answer: 1 },
+                        { q: 'نظام تشغيل مفتوح المصدر للأجهزة الذكية هو:', options: ['iOS', 'Android', 'Windows 10', 'macOS'], answer: 1 },
+                        { q: 'أداة ImageSprite تُدرج داخل:', options: ['Screen مباشرة', 'Canvas', 'Button', 'Label'], answer: 1 },
+                        { q: 'الفرق الرئيسي بين Scratch و App Inventor أن تطبيقات App Inventor تعمل على:', options: ['الطابعات', 'أجهزة أندرويد', 'الخوادم فقط', 'موجهات الشبكة'], answer: 1 },
+                        { q: 'صح أم خطأ: الخاصية Visible تُستخدم لإظهار أو إخفاء صورة المدينة في تطبيق المدن الفلسطينية.', options: ['صح', 'خطأ'], answer: 0 }
+                    ]
+                }
+            },
+            {
+                id: 'unit3',
+                title: 'الوحدة الثالثة: شبكات الاتصال',
+                shortTitle: 'شبكات الاتصال',
+                icon: '🌐',
+                badgeName: 'مهندس الشبكات',
+                color: 'amber',
+                lessons: [
+                    {
+                        id: 'u3_l1',
+                        title: 'الدرس الأول: الطبقة الثانية (ربط البيانات)',
+                        objectives: [
+                            'معرفة وظيفة طبقة ربط البيانات وتسمية الرسالة فيها (إطار Frame).',
+                            'التعرف على بطاقة واجهة الشبكة (NIC) والعنوان الفيزيائي (MAC).',
+                            'حساب عدد خانات وعناوين MAC في النظام السادس عشر.',
+                            'فهم آلية عمل محول الشبكة المحلية (LAN Switch) وجدول MAC وحقل FCS.'
+                        ],
+                        summary: [
+                            {
+                                heading: 'مهام طبقة ربط البيانات وبطاقة الشبكة NIC',
+                                icon: '🔌',
+                                points: [
+                                    'تنظم عملية الإرسال على الوسائط المشتركة لمنع تداخل الإشارات، وتُسمى الرسالة فيها <strong>إطاراً (Frame)</strong>.',
+                                    '<strong>بطاقة الشبكة (NIC):</strong> تربط الحاسوب بالوسيط ولا ترسل البيانات إلا بعد التأكد من خلو الوسيط من الإشارات.'
+                                ]
+                            },
+                            {
+                                heading: 'العنوان الفيزيائي (MAC Address)',
+                                icon: '🏷️',
+                                points: [
+                                    'فريد عالمياً، يضعه المصنع على بطاقة الشبكة ولا يتغير بتغير الشبكة.',
+                                    'يتكون من <strong>48 بت</strong>، ويُمثل بـ <strong>12 خانة سداسية عشرية</strong> (كل 4 بت = رقم سداسي عشري).',
+                                    'عدد العناوين الممكنة: <strong>2<sup>48</sup></strong> عنوان MAC مختلف.'
+                                ]
+                            },
+                            {
+                                heading: 'محول الشبكة المحلية (LAN Switch) وحقل FCS',
+                                icon: '🔀',
+                                points: [
+                                    'يربط الأجهزة بشكل نجمي (Star) ويستخدم <strong>عنوان MAC الهدف</strong> لتوجيه الإطار عبر المنفذ الصحيح.',
+                                    'يبني <strong>جدول عناوين MAC</strong> بالاعتماد على <strong>عنوان MAC المصدر</strong> في الرسائل الواردة.',
+                                    'يستخدم حقل <strong>FCS</strong> في ذيل الإطار لفحص الأخطاء والتخلص من الإطار التالف.'
+                                ]
+                            }
+                        ],
+                        exercises: [
+                            {
+                                id: 'u3_l1_ex1',
+                                question: 'مسألة حسابية: يتكون عنوان MAC من 48 بت، إذا كان كل 4 بت تمثل خانة سداسية عشرية، فكم عدد الخانات السداسية العشرية في عنوان MAC؟',
+                                options: ['8 خانات', '12 خانة', '16 خانة', '32 خانة'],
+                                answer: 1,
+                                explanation: '48 ÷ 4 = 12 خانة سداسية عشرية (مثل 8C-DC-D4-43-37-EF).'
+                            },
+                            {
+                                id: 'u3_l1_ex2',
+                                question: 'أي حقل يستخدمه محول الشبكة (Switch) لتعبئة جدول عناوين MAC الداخلي؟',
+                                options: ['عنوان MAC الهدف', 'عنوان MAC المصدر', 'حقل FCS', 'عنوان IP'],
+                                answer: 1,
+                                explanation: 'يتعلم المحول مواقع الأجهزة وأرقام منافذها بقراءة عنوان MAC المصدر عند وصول أول رسالة من الجهاز.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u3_l2',
+                        title: 'الدرس الثاني: الطبقة الثالثة (طبقة الشبكة)',
+                        objectives: [
+                            'معرفة وظيفة طبقة الشبكة وتسمية الرسالة فيها (حزمة Packet).',
+                            'فهم بنية عنوان IPv4 (32 بت) ودور قناع الشبكة (Subnet Mask).',
+                            'حساب عدد العناوين في الشبكة بناءً على قناع الشبكة.',
+                            'المقارنة بين العنونة الثابتة والتلقائية (DHCP)، ودور الموجه (Router)، وأوامر الشبكة.'
+                        ],
+                        summary: [
+                            {
+                                heading: 'العنوان المنطقي (IPv4) وقناع الشبكة',
+                                icon: '🗺️',
+                                points: [
+                                    'تُسمى الرسالة فيها <strong>حزمة (Packet)</strong>، والعنونة المستخدمة هي <strong>IP</strong> (يتغير حسب الشبكة).',
+                                    'يتكون <strong>IPv4</strong> من <strong>32 بت</strong> (4 خانات عشرية، كل خانة 8 بت من 0 إلى 255). عدد العناوين ≈ <strong>4.3 مليار (2<sup>32</sup>)</strong>.',
+                                    '<strong>قناع الشبكة (Subnet Mask):</strong> يفصل بين جزء الشبكة (255) وجزء الجهاز (0).'
+                                ]
+                            },
+                            {
+                                heading: 'حساب عدد العناوين والحصول على IP',
+                                icon: '🧮',
+                                points: [
+                                    'قناع <code>255.255.255.0</code> ← 8 بت للجهاز ← <strong>2<sup>8</sup> = 256</strong> عنواناً.',
+                                    'قناع <code>255.255.0.0</code> ← 16 بت للجهاز ← <strong>2<sup>16</sup> = 65,536</strong> عنواناً.',
+                                    '<strong>الحصول على IP:</strong> يدوياً (مناسب للأجهزة المقدمة للخدمة كالطابعة)، أو تلقائياً عبر <strong>DHCP</strong> (مناسب للمستخدمين).'
+                                ]
+                            },
+                            {
+                                heading: 'الموجه (Router) والأوامر البرمجية',
+                                icon: '🧭',
+                                points: [
+                                    'يوجه الحزم بين الشبكات المختلفة اعتماداً على <strong>عنوان IP الهدف</strong> (يبقى IP ثابتاً بينما يتغير MAC بين كل موجه وآخر).',
+                                    '<code>ipconfig</code>: عرض إعدادات IP | <code>ping</code>: فحص الاتصال | <code>tracert</code>: تتبع المسار والموجهات.'
+                                ]
+                            }
+                        ],
+                        exercises: [
+                            {
+                                id: 'u3_l2_ex1',
+                                question: 'مسألة حسابية: كم عدد العناوين الممكنة في شبكة قناعها 255.255.255.0؟',
+                                options: ['128 عنواناً', '256 عنواناً', '65,536 عنواناً', '16 مليون عنوان'],
+                                answer: 1,
+                                explanation: 'الخانة الأخيرة (0) تعني 8 بت مخصصة للأجهزة، إذن عدد العناوين = 2⁸ = 256 عنواناً.'
+                            },
+                            {
+                                id: 'u3_l2_ex2',
+                                question: 'عند انتقال الرسالة من موجه (Router) لآخر عبر الإنترنت، أي العناوين التالية يبقى ثابتاً ولا يتغير؟',
+                                options: ['عنوان MAC المصدر', 'عنوان MAC الهدف', 'عنوانا IP المصدر والهدف', 'رقم منفذ المحول'],
+                                answer: 2,
+                                explanation: 'عنوانا IP (المنطقيان) يبقيان ثابتين على طول المسار، بينما تتغير عناوين MAC (الفيزيائية) في كل محطة.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u3_l3',
+                        title: 'الدرس الثالث: الطبقة الرابعة (طبقة النقل)',
+                        objectives: [
+                            'فهم وظيفة تقسيم البيانات إلى قطع (Segments) وعنونة المنفذ (Port Addressing).',
+                            'المقارنة بين بروتوكولي TCP و UDP وتطبيقات كل منهما.',
+                            'شرح المصافحة الثلاثية (Three-way Handshake) لإنشاء الاتصال في TCP.',
+                            'استخدام الأمر netstat لاستعراض الاتصالات والمنافذ المفتوحة.'
+                        ],
+                        summary: [
+                            {
+                                heading: 'تقسيم البيانات وعنونة المنفذ (Port Addressing)',
+                                icon: '🚢',
+                                points: [
+                                    'تُسمى الرسالة في هذه الطبقة <strong>قطعة (Segment)</strong>.',
+                                    '<strong>عنوان المنفذ (Port):</strong> يدل على التطبيق داخل الجهاز (IP للجهاز، Port للتطبيق).',
+                                    'يتكون من <strong>16 بت</strong> (أرقام من <strong>0 إلى 65535</strong>).'
+                                ]
+                            },
+                            {
+                                heading: 'المقارنة بين TCP و UDP',
+                                icon: '⚖️',
+                                points: [
+                                    '<strong>TCP (موثوق):</strong> يعيد ترتيب القطع، يرسل إقراراً (ACK)، ينشئ اتصالاً، ويُستخدم للويب والبريد والتحويلات المالية.',
+                                    '<strong>UDP (غير موثوق - أسرع):</strong> عبئه أقل ولا يعيد إرسال المفقود، ويُستخدم للاتصال الهاتفي (VoIP) وبث الفيديو المباشر.'
+                                ]
+                            },
+                            {
+                                heading: 'المصافحة الثلاثية وأمر netstat',
+                                icon: '🤝',
+                                points: [
+                                    '<strong>إنشاء الاتصال في TCP:</strong> 1) العميل يرسل <code>SYN</code> ← 2) الخادم يرد بـ <code>SYN + ACK</code> ← 3) العميل يرد بـ <code>ACK</code>.',
+                                    '<strong>أمر <code>netstat -n</code>:</strong> يعرض الاتصالات المفتوحة والبروتوكول المستخدم وعناوين IP والمنافذ.'
+                                ]
+                            }
+                        ],
+                        exercises: [
+                            {
+                                id: 'u3_l3_ex1',
+                                question: 'أي بروتوكول هو الأنسب لتطبيق "التحويلات المالية عبر الإنترنت" الذي لا يقبل أي فقدان للبيانات؟',
+                                options: ['UDP', 'TCP', 'DHCP', 'MAC'],
+                                answer: 1,
+                                explanation: 'بروتوكول TCP موثوق ويضمن وصول كل البيانات بالترتيب الصحيح دون فقدان بفضل رسائل الإقرار ACK.'
+                            },
+                            {
+                                id: 'u3_l3_ex2',
+                                question: 'كم عدد الخانات الثنائية (البتات) التي يتكون منها عنوان المنفذ (Port Address)؟',
+                                options: ['8 بت', '16 بت', '32 بت', '48 بت'],
+                                answer: 1,
+                                explanation: 'يتكون عنوان المنفذ من 16 بت، أي يتراوح بين 0 و 65535.'
+                            }
+                        ]
+                    }
+                ],
+                quiz: {
+                    id: 'u3_quiz',
+                    title: 'اختبار الوحدة الثالثة: شبكات الاتصال',
+                    questions: [
+                        { q: 'أي من العناوين التالية يُعد عنواناً من الطبقة الرابعة؟', options: ['IP Address', 'MAC Address', 'Port Address', 'Email Address'], answer: 2 },
+                        { q: 'يستخدم محول الشبكة (Switch) لتحويل الإطار داخل الشبكة المحلية عنوان:', options: ['MAC الهدف', 'IP الهدف', 'Port الهدف', 'Subnet Mask'], answer: 0 },
+                        { q: 'الأمر المستخدم لتتبع مسار الرسالة ومعرفة عدد الموجهات حتى الوصول للهدف هو:', options: ['ipconfig', 'ping', 'tracert', 'netstat'], answer: 2 },
+                        { q: 'عدد عناوين IPv4 المختلفة التي يمكن إنشاؤها هو:', options: ['2¹⁶', '2³²', '2⁴⁸', '2⁶⁴'], answer: 1 },
+                        { q: 'بروتوكول يستخدمه بث الفيديو المباشر والمكالمات الصوتية (VoIP) لتقليل التأخير:', options: ['TCP', 'UDP', 'DNS', 'DHCP'], answer: 1 }
+                    ]
+                }
+            }
+        ];
+
+        // ------------------------------------------------------------
+        // 2. STATE, LOCALSTORAGE & FIREBASE CLOUD BRIDGE
+        // ------------------------------------------------------------
+        const STORAGE_KEY = 'pal_tech11_platform_v1';
+        let appState = {
+            currentStudent: null,
+            students: {} // { "studentName": { completedLessons: [], solvedExercises: {}, quizScores: {}, updatedAt: "" } }
+        };
+        let currentView = 'dashboard'; // 'dashboard' | 'lesson' | 'quiz' | 'teacher'
+        let currentLessonId = null;
+        let currentUnitId = null;
+        let teacherSearchQuery = '';
+        let pendingDeleteStudentName = null;
+
+        // Cloud bridge hooks populated by Firebase ESM module script below
+        window.__CLOUD_READY__ = false;
+        window.__syncStudentToCloud__ = null;
+        window.__fetchAllStudentsFromCloud__ = null;
+        window.__deleteStudentFromCloud__ = null;
+
+        function isTeacherModeUnlocked() {
+            return sessionStorage.getItem(TEACHER_SESSION_KEY) === 'true';
+        }
+
+        function updateTeacherHeaderControls() {
+            const unlocked = isTeacherModeUnlocked();
+            const teacherBtn = document.getElementById('header-teacher-btn');
+            const lockBtn = document.getElementById('header-lock-teacher-btn');
+            if (teacherBtn) {
+                teacherBtn.innerHTML = unlocked ? '👨‍🏫 لوحة المعلم' : '🔐 لوحة المعلم';
+            }
+            if (lockBtn) {
+                lockBtn.classList.toggle('hidden', !unlocked);
+            }
+        }
+
+        function openTeacherPasscodeModal() {
+            if (isTeacherModeUnlocked()) {
+                enterTeacherDashboardDirectly();
+                return;
+            }
+            const modal = document.getElementById('teacher-passcode-modal');
+            const input = document.getElementById('teacher-passcode-input');
+            const err = document.getElementById('teacher-passcode-error');
+            if (input) input.value = '';
+            if (err) err.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input && input.focus(), 60);
+        }
+
+        function closeTeacherPasscodeModal() {
+            const modal = document.getElementById('teacher-passcode-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleTeacherNavClick() {
+            if (isTeacherModeUnlocked()) {
+                showView('teacher');
+            } else {
+                openTeacherPasscodeModal();
+            }
+        }
+
+        function enterTeacherDashboardDirectly() {
+            if (!appState.currentStudent) {
+                appState.currentStudent = 'المعلم';
+                getStudentData('المعلم');
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            }
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('header-student-name').textContent = appState.currentStudent;
+            updateTeacherHeaderControls();
+            showView('teacher');
+        }
+
+        function lockTeacherMode() {
+            sessionStorage.removeItem(TEACHER_SESSION_KEY);
+            pendingDeleteStudentName = null;
+            updateTeacherHeaderControls();
+            if (currentView === 'teacher') {
+                if (appState.currentStudent && appState.currentStudent !== 'المعلم') {
+                    showView('dashboard');
+                } else {
+                    document.getElementById('app-shell').classList.add('hidden');
+                    renderExistingStudentsList();
+                    document.getElementById('login-screen').classList.remove('hidden');
+                }
+            }
+            showToast('تم قفل وضع المعلم 🔒', '🔒');
+        }
+
+        document.getElementById('teacher-passcode-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('teacher-passcode-input');
+            const err = document.getElementById('teacher-passcode-error');
+            if (input.value === TEACHER_PASSCODE) {
+                sessionStorage.setItem(TEACHER_SESSION_KEY, 'true');
+                err.classList.add('hidden');
+                closeTeacherPasscodeModal();
+                updateTeacherHeaderControls();
+                enterTeacherDashboardDirectly();
+                showToast('تم فتح لوحة المعلم بنجاح', '👨‍🏫');
+            } else {
+                err.classList.remove('hidden');
+                input.focus();
+            }
+        });
+
+        document.getElementById('teacher-passcode-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'teacher-passcode-modal') {
+                closeTeacherPasscodeModal();
+            }
+        });
+
+        function updateCloudStatusUI(statusType, customText) {
+            const badge = document.getElementById('cloud-status-badge');
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            if (!badge || !dot || !text) return;
+
+            badge.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-amber-50', 'text-amber-700', 'border-amber-200', 'bg-rose-50', 'text-rose-700', 'border-rose-200');
+            dot.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-rose-500');
+
+            if (statusType === 'connected') {
+                badge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+                dot.classList.add('bg-emerald-500');
+                text.textContent = customText || 'متصل بـ Firestore';
+            } else if (statusType === 'syncing') {
+                badge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+                dot.classList.add('bg-amber-500');
+                text.textContent = customText || 'جاري المزامنة...';
+            } else {
+                badge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+                dot.classList.add('bg-rose-500');
+                text.textContent = customText || 'وضع محلي فقط';
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    appState = JSON.parse(raw);
+                    if (!appState.students) appState.students = {};
+                }
+            } catch (e) {
+                console.error('Error loading state:', e);
+            }
+        }
+
+        function saveState(syncStudentName = appState.currentStudent) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Error saving state:', e);
+            }
+
+            if (syncStudentName && appState.students[syncStudentName] && typeof window.__syncStudentToCloud__ === 'function') {
+                const stats = computeStats(syncStudentName);
+                const payload = {
+                    studentName: syncStudentName,
+                    completedLessons: appState.students[syncStudentName].completedLessons || [],
+                    solvedExercises: appState.students[syncStudentName].solvedExercises || {},
+                    quizScores: appState.students[syncStudentName].quizScores || {},
+                    quizHistory: appState.students[syncStudentName].quizHistory || [],
+                    overallPct: stats.overallPct,
+                    updatedAt: new Date().toISOString()
+                };
+                appState.students[syncStudentName].updatedAt = payload.updatedAt;
+                window.__syncStudentToCloud__(syncStudentName, payload).catch((err) => {
+                    console.warn('Cloud sync deferred:', err);
+                });
+            }
+        }
+
+        function getStudentData(name = appState.currentStudent) {
+            if (!name) return null;
+            if (!appState.students[name]) {
+                appState.students[name] = {
+                    completedLessons: [],
+                    solvedExercises: {}, // exId: true/false
+                    quizScores: {},       // unitId: { score, total }
+                    updatedAt: new Date().toISOString()
+                };
+            }
+            if (!appState.students[name].completedLessons) appState.students[name].completedLessons = [];
+            if (!appState.students[name].solvedExercises) appState.students[name].solvedExercises = {};
+            if (!appState.students[name].quizScores) appState.students[name].quizScores = {};
+            if (!appState.students[name].quizHistory) appState.students[name].quizHistory = [];
+            return appState.students[name];
+        }
+
+        // Calculate overall stats for a student
+        function computeStats(studentName) {
+            const data = getStudentData(studentName);
+            const totalLessons = CURRICULUM.reduce((acc, u) => acc + u.lessons.length, 0);
+            const totalExercises = CURRICULUM.reduce((acc, u) => acc + u.lessons.reduce((la, l) => la + l.exercises.length, 0), 0);
+            const totalQuizzes = CURRICULUM.length;
+
+            const completedLessonsCount = (data.completedLessons || []).length;
+            const correctExercisesCount = Object.values(data.solvedExercises || {}).filter(v => v === true).length;
+            const takenQuizzesCount = Object.keys(data.quizScores || {}).length;
+
+            let quizEarnedPoints = 0;
+            let quizMaxPoints = 0;
+            CURRICULUM.forEach(u => {
+                quizMaxPoints += u.quiz.questions.length;
+                const qScore = data.quizScores && data.quizScores[u.id];
+                if (qScore && typeof qScore.score === 'number') {
+                    quizEarnedPoints += qScore.score;
+                }
+            });
+
+            const lPct = totalLessons ? (completedLessonsCount / totalLessons) * 50 : 0;
+            const ePct = totalExercises ? (correctExercisesCount / totalExercises) * 25 : 0;
+            const qPct = totalQuizzes ? (takenQuizzesCount / totalQuizzes) * 25 : 0;
+            const overallPct = Math.round(lPct + ePct + qPct);
+
+            return {
+                totalLessons,
+                totalExercises,
+                totalQuizzes,
+                completedLessonsCount,
+                correctExercisesCount,
+                takenQuizzesCount,
+                quizEarnedPoints,
+                quizMaxPoints,
+                overallPct
+            };
+        }
+
+        // ------------------------------------------------------------
+        // 3. UI HELPERS (Toast, Login, Sidebar, Modal)
+        // ------------------------------------------------------------
+        let toastTimer = null;
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 2800);
+        }
+
+        function renderExistingStudentsList() {
+            const container = document.getElementById('existing-students-container');
+            const list = document.getElementById('existing-students-list');
+            if (!container || !list) return;
+            const names = Object.keys(appState.students).filter(n => n !== 'المعلم');
+            if (names.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+            list.innerHTML = names.map(name => {
+                const st = computeStats(name);
+                return `
+                    <button type="button" onclick="loginAs('${name.replace(/'/g, "\\'")}')"
+                        class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50 transition text-right">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center text-sm">
+                                ${name.charAt(0)}
+                            </span>
+                            <span class="font-bold text-slate-800">${name}</span>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">${st.overallPct}%</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function loginAs(name) {
+            const cleanName = name.trim();
+            if (!cleanName) return;
+            appState.currentStudent = cleanName;
+            getStudentData(cleanName);
+            saveState(cleanName);
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('header-student-name').textContent = cleanName;
+            updateTeacherHeaderControls();
+
+            showView('dashboard');
+            showToast(`أهلاً بك يا ${cleanName}!`, '🎉');
+        }
+
+        function openSwitchStudent() {
+            renderExistingStudentsList();
+            document.getElementById('student-name-input').value = '';
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+
+        function renderSidebar() {
+            const data = getStudentData();
+            const stats = computeStats(appState.currentStudent);
+
+            document.getElementById('sidebar-progress-pct').textContent = `${stats.overallPct}%`;
+            document.getElementById('sidebar-progress-bar').style.width = `${stats.overallPct}%`;
+
+            const nav = document.getElementById('sidebar-nav');
+            nav.innerHTML = CURRICULUM.map(unit => {
+                const quizInfo = data.quizScores[unit.id];
+                const quizDone = !!quizInfo;
+                return `
+                    <div class="space-y-1.5">
+                        <div class="px-2 py-1 flex items-center gap-2 text-xs font-extrabold text-slate-500 uppercase tracking-wide">
+                            <span class="text-base">${unit.icon}</span>
+                            <span>${unit.shortTitle}</span>
+                        </div>
+                        ${unit.lessons.map(lesson => {
+                            const isCompleted = data.completedLessons.includes(lesson.id);
+                            const isActive = currentView === 'lesson' && currentLessonId === lesson.id;
+                            return `
+                                <button onclick="openLesson('${unit.id}', '${lesson.id}')"
+                                    class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between gap-2 transition
+                                    ${isActive ? 'bg-brand-600 text-white shadow-md shadow-brand-500/20' : 'text-slate-700 hover:bg-slate-100'}">
+                                    <span class="truncate">${lesson.title}</span>
+                                    <span class="text-xs shrink-0">${isCompleted ? '✅' : (isActive ? '📖' : '○')}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                        <button onclick="openQuiz('${unit.id}')"
+                            class="w-full text-right px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition border
+                            ${currentView === 'quiz' && currentUnitId === unit.id
+                                ? 'bg-amber-500 text-white border-amber-500 shadow'
+                                : (quizDone ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100')}">
+                            <span>📝 اختبار ${unit.shortTitle}</span>
+                            <span>${quizDone ? `${quizInfo.score}/${quizInfo.total}` : 'ابدأ'}</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Mobile Sidebar toggle
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        function toggleMobileSidebar(show) {
+            if (show) {
+                sidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileSidebar(true));
+        document.getElementById('close-sidebar-btn').addEventListener('click', () => toggleMobileSidebar(false));
+        backdrop.addEventListener('click', () => toggleMobileSidebar(false));
+
+        // ------------------------------------------------------------
+        // 4. VIEW RENDERERS (Dashboard, Lesson, Quiz, Teacher Dashboard)
+        // ------------------------------------------------------------
+        function showView(view) {
+            if (view === 'teacher' && !isTeacherModeUnlocked()) {
+                openTeacherPasscodeModal();
+                return;
+            }
+            currentView = view;
+            pendingDeleteStudentName = null;
+            toggleMobileSidebar(false);
+            renderSidebar();
+            const main = document.getElementById('main-content');
+            main.scrollTop = 0;
+
+            if (view === 'dashboard') {
+                renderDashboard(main);
+            } else if (view === 'teacher') {
+                renderTeacherDashboard(main);
+                if (typeof window.__fetchAllStudentsFromCloud__ === 'function') {
+                    window.__fetchAllStudentsFromCloud__(true);
+                }
+            }
+        }
+
+        function openLesson(unitId, lessonId) {
+            currentView = 'lesson';
+            currentUnitId = unitId;
+            currentLessonId = lessonId;
+            toggleMobileSidebar(false);
+            renderSidebar();
+
+            const unit = CURRICULUM.find(u => u.id === unitId);
+            const lesson = unit.lessons.find(l => l.id === lessonId);
+            renderLesson(document.getElementById('main-content'), unit, lesson);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openQuiz(unitId) {
+            currentView = 'quiz';
+            currentUnitId = unitId;
+            toggleMobileSidebar(false);
+            renderSidebar();
+
+            const unit = CURRICULUM.find(u => u.id === unitId);
+            renderQuiz(document.getElementById('main-content'), unit);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- STUDENT DASHBOARD ---
+        function renderDashboard(container) {
+            const data = getStudentData();
+            const stats = computeStats(appState.currentStudent);
+
+            const badgesHtml = CURRICULUM.map(unit => {
+                const q = data.quizScores[unit.id];
+                const earned = q && (q.score / q.total) >= 0.5;
+                return `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl border transition ${earned ? 'bg-amber-50 border-amber-200 badge-pop' : 'bg-slate-50 border-slate-200 opacity-60 grayscale'}">
+                        <div class="text-2xl">${unit.icon}</div>
+                        <div>
+                            <div class="font-bold text-sm text-slate-800">${unit.badgeName}</div>
+                            <div class="text-xs text-slate-500">${earned ? 'مفتوحة! أحسنت 🏆' : 'اجتز اختبار الوحدة لفتحها'}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const lessonsRows = CURRICULUM.flatMap(unit =>
+                unit.lessons.map(lesson => {
+                    const isDone = data.completedLessons.includes(lesson.id);
+                    const solvedCount = lesson.exercises.filter(ex => data.solvedExercises[ex.id] === true).length;
+                    const totalEx = lesson.exercises.length;
+                    const statusBadge = isDone
+                        ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">مكتمل ✅</span>'
+                        : (solvedCount > 0
+                            ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">قيد التفاعل ⏳</span>'
+                            : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">لم يبدأ</span>');
+
+                    return `
+                        <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                            <td class="py-3 px-4 font-bold text-slate-800 text-sm">${unit.icon} ${unit.shortTitle}</td>
+                            <td class="py-3 px-4 text-slate-700 text-sm font-semibold">${lesson.title}</td>
+                            <td class="py-3 px-4">${statusBadge}</td>
+                            <td class="py-3 px-4 text-sm font-bold text-brand-700">${solvedCount} / ${totalEx}</td>
+                            <td class="py-3 px-4 text-left">
+                                <button onclick="openLesson('${unit.id}', '${lesson.id}')" class="text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 px-3 py-1.5 rounded-lg transition">
+                                    فتح الدرس ←
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                })
+            ).join('');
+
+            const quizBars = CURRICULUM.map(unit => {
+                const q = data.quizScores[unit.id];
+                const pct = q ? Math.round((q.score / q.total) * 100) : 0;
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-sm font-bold">
+                            <span class="text-slate-700">${unit.icon} ${unit.shortTitle}</span>
+                            <span class="${q ? 'text-brand-700' : 'text-slate-400'}">${q ? `${q.score}/${q.total} (${pct}%)` : 'لم يُقدّم بعد'}</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-700 ${pct >= 80 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-brand-500' : 'bg-amber-500')}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="fade-in space-y-6">
+                    <!-- Welcome Banner -->
+                    <div class="bg-gradient-to-l from-brand-700 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold mb-1">مرحباً يا ${appState.currentStudent} 👋</h2>
+                            <p class="text-brand-100 text-sm sm:text-base">استمر في التقدم! كل درس ومسألة تقربك من إتقان منهاج التكنولوجيا.</p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur px-5 py-3 rounded-2xl text-center border border-white/20 shrink-0">
+                            <div class="text-3xl font-extrabold">${stats.overallPct}%</div>
+                            <div class="text-xs text-brand-100 font-semibold">نسبة الإنجاز الكلية</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl">📚</div>
+                            <div>
+                                <div class="text-2xl font-extrabold text-slate-900">${stats.completedLessonsCount} / ${stats.totalLessons}</div>
+                                <div class="text-xs font-bold text-slate-500">الدروس المكتملة</div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">🎯</div>
+                            <div>
+                                <div class="text-2xl font-extrabold text-slate-900">${stats.correctExercisesCount} / ${stats.totalExercises}</div>
+                                <div class="text-xs font-bold text-slate-500">المسائل المحلولة صح</div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">🏆</div>
+                            <div>
+                                <div class="text-2xl font-extrabold text-slate-900">${stats.takenQuizzesCount} / ${stats.totalQuizzes}</div>
+                                <div class="text-xs font-bold text-slate-500">اختبارات الوحدات</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Scores & Badges Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                            <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                                <span>📈</span>
+                                <span>درجات اختبارات الوحدات</span>
+                            </h3>
+                            <div class="space-y-4">
+                                ${quizBars}
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                            <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                                <span>🏅</span>
+                                <span>شارات الإنجاز</span>
+                            </h3>
+                            <div class="space-y-3">
+                                ${badgesHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Lesson Table -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                            <span>🗂️</span>
+                            <span>حالة تفاعلك مع جميع الدروس</span>
+                        </h3>
+                        <div class="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+                            <table class="w-full min-w-[680px] text-right border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-xs font-bold text-slate-500 bg-slate-50">
+                                        <th class="py-3 px-4 rounded-tr-xl">الوحدة</th>
+                                        <th class="py-3 px-4">الدرس</th>
+                                        <th class="py-3 px-4">الحالة</th>
+                                        <th class="py-3 px-4">المسائل الصحيحة</th>
+                                        <th class="py-3 px-4 rounded-tl-xl text-left">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${lessonsRows}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- TEACHER DASHBOARD ---
+        function formatQuizBadge(studentData, unitId) {
+            const q = studentData.quizScores && studentData.quizScores[unitId];
+            if (!q) {
+                return '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-400">لم يُقدّم</span>';
+            }
+            const pct = Math.round((q.score / q.total) * 100);
+            const cls = pct >= 80
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : (pct >= 50 ? 'bg-blue-100 text-blue-800 border border-blue-200' : 'bg-rose-100 text-rose-800 border border-rose-200');
+            return `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${cls}">${q.score}/${q.total} (${pct}%)</span>`;
+        }
+
+        function formatUpdatedAt(isoString) {
+            if (!isoString) return '—';
+            try {
+                const d = new Date(isoString);
+                if (isNaN(d.getTime())) return '—';
+                return d.toLocaleString('ar-EG', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            } catch (e) {
+                return '—';
+            }
+        }
+
+        function renderTeacherDashboard(container) {
+            if (!isTeacherModeUnlocked()) {
+                openTeacherPasscodeModal();
+                return;
+            }
+
+            const allNames = Object.keys(appState.students || {}).filter(n => n && n.trim() !== '' && n !== 'المعلم');
+            const filteredNames = allNames.filter(name =>
+                name.toLowerCase().includes(teacherSearchQuery.trim().toLowerCase())
+            );
+
+            const totalStudents = allNames.length;
+            let sumPct = 0;
+            let totalQuizzesTaken = 0;
+            let highestPct = 0;
+
+            allNames.forEach(name => {
+                const st = computeStats(name);
+                sumPct += st.overallPct;
+                totalQuizzesTaken += st.takenQuizzesCount;
+                if (st.overallPct > highestPct) highestPct = st.overallPct;
+            });
+
+            const avgPct = totalStudents > 0 ? Math.round(sumPct / totalStudents) : 0;
+
+            const rowsHtml = filteredNames.length > 0 ? filteredNames.map(name => {
+                const st = computeStats(name);
+                const sData = getStudentData(name);
+                const exPct = st.totalExercises ? Math.round((st.correctExercisesCount / st.totalExercises) * 100) : 0;
+                const safeName = name.replace(/'/g, "\\'");
+                const isConfirmingDelete = pendingDeleteStudentName === name;
+
+                return `
+                    <tr class="border-b border-slate-100 hover:bg-indigo-50/40 transition">
+                        <td class="py-3.5 px-4 font-extrabold text-slate-900 text-sm whitespace-nowrap">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-extrabold flex items-center justify-center text-xs shrink-0">
+                                    ${name.charAt(0)}
+                                </span>
+                                <div>
+                                    <div>${name}</div>
+                                    <div class="text-[11px] font-semibold text-slate-400">آخر تحديث: ${formatUpdatedAt(sData.updatedAt)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 min-w-[130px]">
+                            <div class="flex items-center justify-between text-xs font-extrabold text-brand-800 mb-1">
+                                <span>${st.overallPct}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-l from-brand-600 to-emerald-500" style="width: ${st.overallPct}%"></div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-sm font-bold text-slate-700 whitespace-nowrap">
+                            ${st.completedLessonsCount} / ${st.totalLessons}
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                ${st.correctExercisesCount}/${st.totalExercises} (${exPct}%)
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${formatQuizBadge(sData, 'unit1')}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${formatQuizBadge(sData, 'unit2')}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${formatQuizBadge(sData, 'unit3')}</td>
+                        <td class="py-3.5 px-4 text-xs font-extrabold text-indigo-800 whitespace-nowrap">
+                            ${st.quizEarnedPoints} / ${st.quizMaxPoints}
+                        </td>
+                        <td class="py-3.5 px-4 text-left whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="openStudentDetailsModal('${safeName}')"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition shadow-xs">
+                                    عرض التفاصيل
+                                </button>
+                                ${isConfirmingDelete ? `
+                                    <button type="button" onclick="confirmDeleteStudent('${safeName}')"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white transition">
+                                        تأكيد الحذف
+                                    </button>
+                                    <button type="button" onclick="cancelDeleteStudent()"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition">
+                                        إلغاء
+                                    </button>
+                                ` : `
+                                    <button type="button" onclick="requestDeleteStudent('${safeName}')"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                                        حذف
+                                    </button>
+                                `}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : `
+                <tr>
+                    <td colspan="9" class="py-10 px-4 text-center text-slate-500 font-semibold">
+                        ${allNames.length === 0
+                            ? 'لا يوجد طلاب مسجلون بعد. بمجرد دخول الطلاب وبدء حل الأنشطة والاختبارات ستظهر درجاتهم هنا تلقائياً.'
+                            : 'لا توجد نتائج مطابقة لبحثك الحالي.'}
+                    </td>
+                </tr>
+            `;
+
+            container.innerHTML = `
+                <div class="fade-in space-y-6">
+                    <!-- Teacher Header Banner -->
+                    <div class="bg-gradient-to-l from-indigo-900 via-brand-800 to-brand-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-2 text-xs font-extrabold bg-white/15 px-3 py-1 rounded-full mb-2 border border-white/20">
+                                <span>👨‍🏫</span>
+                                <span>متابعة شاملة لجميع الطلاب (محمية بكلمة مرور • مزامنة Firestore)</span>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">لوحة المعلم — سجل درجات الأنشطة والاختبارات</h2>
+                            <p class="text-brand-100 text-sm mt-1">استعرض درجات كل طالب مسجل باسمه في التمارين التفاعلية واختبارات الوحدات الثلاث.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button type="button" onclick="refreshTeacherFromCloud()"
+                                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 transition flex items-center gap-1.5">
+                                <span>☁️</span>
+                                <span>تحديث من السحابة</span>
+                            </button>
+                            <button type="button" onclick="exportStudentsCSV()"
+                                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md transition flex items-center gap-1.5">
+                                <span>📄</span><span>تصدير CSV</span>
+                            </button>
+                            <button type="button" onclick="exportStudentsExcel()"
+                                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-green-700 hover:bg-green-800 text-white shadow-md transition flex items-center gap-1.5">
+                                <span>📊</span><span>تصدير Excel</span>
+                            </button>
+                            <button type="button" onclick="lockTeacherMode()"
+                                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-500 hover:bg-rose-600 text-white shadow-md transition flex items-center gap-1.5">
+                                <span>🔒</span>
+                                <span>قفل وضع المعلم</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary KPIs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl">👩‍🎓</div>
+                            <div>
+                                <div class="text-2xl font-extrabold text-slate-900">${totalStudents}</div>
+                                <div class="text-xs font-bold text-slate-500">عدد الطلاب المسجلين</div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl">📊</div>
+                            <div>
+                                <div class="text-2xl font-extrabold text-slate-900">${avgPct}%</div>
+                                <div class="text-xs font-bold text-slate-500">متوسط الإنجاز العام</div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">📝</div>
+                            <div>
+                                <div class="text-2xl font-extrabold text-slate-900">${totalQuizzesTaken}</div>
+                                <div class="text-xs font-bold text-slate-500">إجمالي الاختبارات المقدمة</div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">🏅</div>
+                            <div>
+                                <div class="text-2xl font-extrabold text-slate-900">${highestPct}%</div>
+                                <div class="text-xs font-bold text-slate-500">أعلى نسبة إنجاز مسجلة</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search & All Students Table -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                                <span>📋</span>
+                                <span>جدول درجات الطلاب (${filteredNames.length})</span>
+                            </h3>
+                            <div class="relative w-full sm:w-72">
+                                <input type="text" id="teacher-search-input" value="${teacherSearchQuery.replace(/"/g, '&quot;')}"
+                                    oninput="handleTeacherSearch(this.value)"
+                                    placeholder="ابحث باسم الطالب..."
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 outline-none text-sm font-semibold text-slate-800">
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+                            <table class="w-full min-w-[680px] text-right border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-600 bg-slate-50">
+                                        <th class="py-3.5 px-4 rounded-tr-xl">اسم الطالب</th>
+                                        <th class="py-3.5 px-4">الإنجاز الكلي</th>
+                                        <th class="py-3.5 px-4">الدروس</th>
+                                        <th class="py-3.5 px-4">درجة الأنشطة</th>
+                                        <th class="py-3.5 px-4">اختبار الوحدة ١</th>
+                                        <th class="py-3.5 px-4">اختبار الوحدة ٢</th>
+                                        <th class="py-3.5 px-4">اختبار الوحدة ٣</th>
+                                        <th class="py-3.5 px-4">مجموع الاختبارات</th>
+                                        <th class="py-3.5 px-4 rounded-tl-xl text-left">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleTeacherSearch(val) {
+            teacherSearchQuery = val;
+            if (currentView === 'teacher') {
+                renderTeacherDashboard(document.getElementById('main-content'));
+                const input = document.getElementById('teacher-search-input');
+                if (input) {
+                    input.focus();
+                    input.setSelectionRange(input.value.length, input.value.length);
+                }
+                // عند كتابة الاسم كاملاً ووجود تطابق مطابق لطالب واحد، افتح ملفه تلقائياً.
+                // تبقى بقية سجلات الطلاب مخفية عن هذا العرض التفصيلي.
+                const query = String(val || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+                if (query.length >= 2) {
+                    const exactMatch = Object.keys(appState.students || {}).find(name =>
+                        String(name).trim().replace(/\s+/g, ' ').toLocaleLowerCase() === query
+                    );
+                    if (exactMatch) openStudentDetailsModal(exactMatch);
+                }
+            }
+        }
+
+        function refreshTeacherFromCloud() {
+            if (typeof window.__fetchAllStudentsFromCloud__ === 'function') {
+                window.__fetchAllStudentsFromCloud__(true).then(() => {
+                    showToast('تم تحديث سجل الطلاب من السحابة', '☁️');
+                });
+            } else {
+                renderTeacherDashboard(document.getElementById('main-content'));
+                showToast('تم تحديث العرض المحلي', '🔄');
+            }
+        }
+
+        function requestDeleteStudent(name) {
+            pendingDeleteStudentName = name;
+            renderTeacherDashboard(document.getElementById('main-content'));
+        }
+
+        function cancelDeleteStudent() {
+            pendingDeleteStudentName = null;
+            renderTeacherDashboard(document.getElementById('main-content'));
+        }
+
+        function confirmDeleteStudent(name) {
+            if (appState.students[name]) {
+                delete appState.students[name];
+            }
+            if (appState.currentStudent === name) {
+                appState.currentStudent = null;
+            }
+            pendingDeleteStudentName = null;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+            if (typeof window.__deleteStudentFromCloud__ === 'function') {
+                window.__deleteStudentFromCloud__(name).catch(e => console.warn(e));
+            }
+
+            renderExistingStudentsList();
+            renderSidebar();
+            renderTeacherDashboard(document.getElementById('main-content'));
+            showToast(`تم حذف سجل الطالب "${name}"`, '🗑️');
+        }
+
+        // Student Details Modal
+        function openStudentDetailsModal(studentName) {
+            if (!isTeacherModeUnlocked()) {
+                openTeacherPasscodeModal();
+                return;
+            }
+            const sData = getStudentData(studentName);
+            const st = computeStats(studentName);
+            const modal = document.getElementById('student-details-modal');
+            const card = document.getElementById('student-details-card');
+
+            const lessonsBreakdownHtml = CURRICULUM.flatMap(unit =>
+                unit.lessons.map(lesson => {
+                    const done = (sData.completedLessons || []).includes(lesson.id);
+                    const exCorrect = lesson.exercises.filter(ex => sData.solvedExercises && sData.solvedExercises[ex.id] === true).length;
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60">
+                            <div>
+                                <div class="text-xs font-bold text-slate-400">${unit.icon} ${unit.shortTitle}</div>
+                                <div class="text-sm font-extrabold text-slate-800">${lesson.title}</div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+                                    أنشطة: ${exCorrect}/${lesson.exercises.length}
+                                </span>
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                                    ${done ? 'مكتمل ✅' : 'غير مكتمل'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                })
+            ).join('');
+
+            const exercisesBreakdownHtml = CURRICULUM.flatMap(unit =>
+                unit.lessons.flatMap((lesson, lIdx) =>
+                    lesson.exercises.map((ex, eIdx) => {
+                        const val = sData.solvedExercises ? sData.solvedExercises[ex.id] : undefined;
+                        let badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">لم يُحل</span>';
+                        if (val === true) {
+                            badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">صحيح ✅</span>';
+                        } else if (val === false) {
+                            badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">محاولة خاطئة ❌</span>';
+                        }
+                        return `
+                            <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-3">
+                                <div class="text-xs sm:text-sm">
+                                    <span class="font-extrabold text-brand-700">${unit.shortTitle} • درس ${lIdx + 1} • مسألة ${eIdx + 1}:</span>
+                                    <span class="font-semibold text-slate-700">${ex.question}</span>
+                                </div>
+                                <div class="shrink-0">${badge}</div>
+                            </div>
+                        `;
+                    })
+                )
+            ).join('');
+
+            const quizzesBreakdownHtml = CURRICULUM.map(unit => {
+                const q = sData.quizScores && sData.quizScores[unit.id];
+                const pct = q ? Math.round((q.score / q.total) * 100) : null;
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-amber-50/40 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-extrabold text-slate-900 text-sm">${unit.icon} ${unit.quiz.title}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${q ? `النسبة: ${pct}%` : 'لم يتم تقديم الاختبار بعد'}</div>
+                        </div>
+                        <div class="text-base font-extrabold ${q ? 'text-amber-800 bg-amber-100 px-3.5 py-1.5 rounded-xl' : 'text-slate-400 text-xs'}">
+                            ${q ? `${q.score} / ${q.total}` : '—'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const history = (sData.quizHistory || Object.values(sData.quizScores || {})).slice().sort((a,b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
+            const attemptsHistoryHtml = history.length ? history.map(attempt => `
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-extrabold text-slate-900">📝 ${attempt.unitTitle || (CURRICULUM.find(u => u.id === attempt.unitId)?.quiz.title) || attempt.unitId}</div>
+                        <div class="text-sm font-extrabold text-indigo-800">النتيجة: ${attempt.score}/${attempt.total} (${Math.round(attempt.score / attempt.total * 100)}%)</div>
+                    </div>
+                    <div class="text-xs text-slate-500">تاريخ التسليم: ${formatUpdatedAt(attempt.submittedAt)}</div>
+                    ${(attempt.answers || []).map((a, i) => `
+                        <div class="rounded-xl p-3 ${a.isCorrect ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200'}">
+                            <div class="text-sm font-bold text-slate-800">${i+1}. ${a.question || ''}</div>
+                            <div class="mt-1 text-xs ${a.isCorrect ? 'text-emerald-800' : 'text-rose-800'}">${a.isCorrect ? '✓ إجابة الطالب صحيحة' : '✕ إجابة الطالب: ' + (a.selectedText || 'لم تتم الإجابة')}</div>
+                            ${!a.isCorrect ? `<div class="mt-1 text-xs font-extrabold text-emerald-800">التصويب: ${a.correctText || ''}</div>` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('') : '<div class="text-sm text-slate-500">لا توجد محاولات اختبار محفوظة بعد.</div>';
+
+            card.innerHTML = `
+                <div class="p-5 sm:p-6 bg-gradient-to-l from-brand-800 to-indigo-800 text-white flex items-center justify-between gap-4 shrink-0">
+                    <div>
+                        <div class="text-xs font-bold text-brand-200">ملف الدرجات والتقدم التفصيلي</div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold">${studentName}</h3>
+                    </div>
+                    <button type="button" onclick="closeStudentDetailsModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-lg transition">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-brand-50 border border-brand-100 text-center">
+                            <div class="text-xl font-extrabold text-brand-800">${st.overallPct}%</div>
+                            <div class="text-xs font-bold text-slate-600">الإنجاز الكلي</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 text-center">
+                            <div class="text-xl font-extrabold text-blue-800">${st.completedLessonsCount}/${st.totalLessons}</div>
+                            <div class="text-xs font-bold text-slate-600">الدروس المكتملة</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                            <div class="text-xl font-extrabold text-emerald-800">${st.correctExercisesCount}/${st.totalExercises}</div>
+                            <div class="text-xs font-bold text-slate-600">الأنشطة الصحيحة</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100 text-center">
+                            <div class="text-xl font-extrabold text-amber-800">${st.quizEarnedPoints}/${st.quizMaxPoints}</div>
+                            <div class="text-xs font-bold text-slate-600">مجموع الاختبارات</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h4 class="font-extrabold text-slate-900 text-base">📝 درجات اختبارات الوحدات</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            ${quizzesBreakdownHtml}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h4 class="font-extrabold text-slate-900 text-base">📋 سجل الاختبارات وإجابات الطالب وتصويب الأخطاء</h4>
+                        <div class="space-y-3">${attemptsHistoryHtml}</div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h4 class="font-extrabold text-slate-900 text-base">📚 حالة الدروس وأنشطتها</h4>
+                        <div class="space-y-2">
+                            ${lessonsBreakdownHtml}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h4 class="font-extrabold text-slate-900 text-base">🧠 تفاصيل حل كل مسألة تفاعلية</h4>
+                        <div class="space-y-2">
+                            ${exercisesBreakdownHtml}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end shrink-0">
+                    <button type="button" onclick="closeStudentDetailsModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+                        إغلاق النافذة
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeStudentDetailsModal() {
+            const modal = document.getElementById('student-details-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('student-details-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'student-details-modal') {
+                closeStudentDetailsModal();
+            }
+        });
+
+        // Export detailed student progress and submitted quiz answers as UTF-8 CSV.
+        function buildExportRows() {
+            const summary = [];
+            const details = [];
+            const names = Object.keys(appState.students || {}).filter(n => n && n !== 'المعلم');
+            names.forEach(name => {
+                const st = computeStats(name);
+                const d = getStudentData(name);
+                summary.push({
+                    'اسم الطالب': name,
+                    'نسبة الإنجاز الكلي': st.overallPct + '%',
+                    'الدروس المكتملة': `${st.completedLessonsCount}/${st.totalLessons}`,
+                    'الأنشطة الصحيحة': `${st.correctExercisesCount}/${st.totalExercises}`,
+                    'الاختبارات المقدمة': st.takenQuizzesCount,
+                    'مجموع درجات الاختبارات': `${st.quizEarnedPoints}/${st.quizMaxPoints}`,
+                    'آخر تحديث': formatUpdatedAt(d.updatedAt)
+                });
+                const attempts = d.quizHistory || Object.values(d.quizScores || {});
+                attempts.forEach(a => (a.answers || []).forEach((ans, idx) => details.push({
+                    'اسم الطالب': name,
+                    'الاختبار': a.unitTitle || a.unitId || '',
+                    'تاريخ التسليم': a.submittedAt || '',
+                    'علامة الاختبار': `${a.score}/${a.total}`,
+                    'رقم السؤال': idx + 1,
+                    'السؤال': ans.question || '',
+                    'إجابة الطالب': ans.selectedText || '',
+                    'الإجابة الصحيحة': ans.correctText || '',
+                    'النتيجة': ans.isCorrect ? 'صحيح' : 'خطأ'
+                })));
+            });
+            return { summary, details };
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function exportStudentsCSV() {
+            if (!isTeacherModeUnlocked()) { openTeacherPasscodeModal(); return; }
+            const { summary, details } = buildExportRows();
+            if (!summary.length) { showToast('لا توجد بيانات طلاب لتصديرها', '⚠️'); return; }
+            const csv = rows => '\uFEFF' + (rows.length ? [Object.keys(rows[0]), ...rows.map(r => Object.values(r))] : [['لا توجد بيانات']])
+                .map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const combined = '\uFEFF' + 'ملخص الطلاب\n' + csv(summary) + '\n\nتفاصيل إجابات الاختبارات\n' + csv(details);
+            downloadBlob(new Blob([combined], {type:'text/csv;charset=utf-8;'}), `سجل_طلاب_تكنولوجيا_11_${new Date().toISOString().slice(0,10)}.csv`);
+            showToast('تم تحميل ملف CSV شاملاً الإجابات والتصويبات', '📥');
+        }
+
+        function exportStudentsExcel() {
+            if (!isTeacherModeUnlocked()) { openTeacherPasscodeModal(); return; }
+            const { summary, details } = buildExportRows();
+            if (!summary.length) { showToast('لا توجد بيانات طلاب لتصديرها', '⚠️'); return; }
+            if (!window.XLSX) { showToast('تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت ثم أعد المحاولة.', '⚠️'); return; }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'ملخص الطلاب');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(details.length ? details : [{'ملاحظة':'لا توجد إجابات اختبارات محفوظة'}]), 'تفاصيل الإجابات');
+            XLSX.writeFile(wb, `سجل_طلاب_تكنولوجيا_11_${new Date().toISOString().slice(0,10)}.xlsx`);
+            showToast('تم تحميل ملف Excel بنجاح', '📥');
+        }
+
+        // --- LESSON VIEW ---
+        function renderLesson(container, unit, lesson) {
+            const data = getStudentData();
+            const isCompleted = data.completedLessons.includes(lesson.id);
+
+            const objectivesHtml = lesson.objectives.map(obj => `
+                <li class="flex items-start gap-2.5 text-slate-700 font-semibold text-sm sm:text-base">
+                    <span class="text-brand-600 font-bold mt-0.5">✓</span>
+                    <span>${obj}</span>
+                </li>
+            `).join('');
+
+            const summaryHtml = lesson.summary.map(sec => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <h4 class="font-extrabold text-brand-800 text-base sm:text-lg mb-3 flex items-center gap-2">
+                        <span>${sec.icon}</span>
+                        <span>${sec.heading}</span>
+                    </h4>
+                    <ul class="space-y-2.5">
+                        ${sec.points.map(p => `
+                            <li class="flex items-start gap-2.5 text-slate-700 text-sm sm:text-base leading-relaxed">
+                                <span class="w-2 h-2 rounded-full bg-brand-400 mt-2 shrink-0"></span>
+                                <span>${p}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            const exercisesHtml = lesson.exercises.map((ex, idx) => {
+                const alreadyCorrect = data.solvedExercises[ex.id] === true;
+                return `
+                    <div class="bg-white rounded-2xl p-5 border ${alreadyCorrect ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} shadow-sm" id="ex-card-${ex.id}">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="font-bold text-slate-900 text-sm sm:text-base">
+                                <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full ml-2">مسألة ${idx + 1}</span>
+                                ${ex.question}
+                            </div>
+                            ${alreadyCorrect ? '<span class="text-xs font-bold text-emerald-700 shrink-0">✅ صحيحة</span>' : ''}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                            ${ex.options.map((opt, oIdx) => `
+                                <button type="button" id="ex-option-${ex.id}-${oIdx}" onclick="checkExercise('${ex.id}', ${oIdx}, ${ex.answer}, '${ex.explanation.replace(/'/g, "\\'")}')"
+                                    class="text-right p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50 text-sm font-semibold text-slate-700 transition">
+                                    <span>${opt}</span><span class="option-mark mr-2 font-extrabold"></span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="ex-feedback-${ex.id}" class="mt-3 hidden p-3 rounded-xl text-sm font-semibold"></div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="fade-in space-y-6 max-w-4xl mx-auto">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="text-xs sm:text-sm font-bold text-slate-500">
+                            <button type="button" onclick="showView('dashboard')" class="hover:text-brand-600">الرئيسية</button>
+                            <span class="mx-1.5">/</span>
+                            <span>${unit.shortTitle}</span>
+                            <span class="mx-1.5">/</span>
+                            <span class="text-brand-700">${lesson.title}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                        <div class="inline-flex items-center gap-2 text-xs font-extrabold px-3 py-1 rounded-full bg-brand-100 text-brand-800 mb-3">
+                            <span>${unit.icon}</span>
+                            <span>${unit.title}</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${lesson.title}</h2>
+                    </div>
+
+                    <div class="bg-gradient-to-l from-indigo-50 to-blue-50 rounded-3xl p-6 border border-blue-200">
+                        <h3 class="text-lg font-extrabold text-blue-900 mb-3 flex items-center gap-2">
+                            <span>🎯</span>
+                            <span>أهداف التعلم (ماذا ستتعلم في هذا الدرس؟)</span>
+                        </h3>
+                        <ul class="space-y-2">
+                            ${objectivesHtml}
+                        </ul>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2 px-1">
+                            <span>📝</span>
+                            <span>ملخص الدرس على شكل نقاط</span>
+                        </h3>
+                        ${summaryHtml}
+                    </div>
+
+                    <div class="space-y-4 pt-2">
+                        <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2 px-1">
+                            <span>🧠</span>
+                            <span>مسائل وتمارين تفاعلية</span>
+                        </h3>
+                        ${exercisesHtml}
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h4 class="font-extrabold text-slate-900">هل أنهيت قراءة الدرس وحل مسائله؟</h4>
+                            <p class="text-sm text-slate-500">سيتم تحديث نسبة تقدمك في لوحة المتابعة وحفظها سحابياً.</p>
+                        </div>
+                        <button type="button" onclick="markLessonComplete('${lesson.id}')"
+                            class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-white shadow-lg transition flex items-center justify-center gap-2
+                            ${isCompleted ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-brand-600 hover:bg-brand-700'}">
+                            <span>${isCompleted ? 'تم إتمام الدرس ✅' : 'أتممت قراءة الدرس وتفاعلت معه'}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkExercise(exId, selectedIdx, correctIdx, explanation) {
+            const feedbackEl = document.getElementById(`ex-feedback-${exId}`);
+            const card = document.getElementById(`ex-card-${exId}`);
+            const data = getStudentData();
+            const isCorrect = selectedIdx === correctIdx;
+            const buttons = card ? card.querySelectorAll('button[id^="ex-option-"]') : [];
+
+            buttons.forEach((button, index) => {
+                button.classList.remove('border-emerald-400', 'bg-emerald-50', 'text-emerald-800', 'border-rose-400', 'bg-rose-50', 'text-rose-800');
+                const mark = button.querySelector('.option-mark');
+                if (mark) mark.textContent = '';
+                if (index === correctIdx) {
+                    button.classList.add('border-emerald-400', 'bg-emerald-50', 'text-emerald-800');
+                    if (mark) mark.textContent = '✓ الإجابة الصحيحة';
+                } else if (index === selectedIdx && !isCorrect) {
+                    button.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-800');
+                    if (mark) mark.textContent = '✕ إجابتك';
+                }
+            });
+
+            feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+            feedbackEl.classList.add('border');
+            if (isCorrect) {
+                data.solvedExercises[exId] = true;
+                feedbackEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+                feedbackEl.innerHTML = `✅ <strong>إجابة صحيحة! أحسنت.</strong><br><span class="text-xs sm:text-sm">${explanation}</span>`;
+                showToast('إجابة صحيحة! أحسنت 🌟', '✅');
+            } else {
+                if (data.solvedExercises[exId] !== true) data.solvedExercises[exId] = false;
+                const correctButton = buttons[correctIdx];
+                const correctText = correctButton ? correctButton.querySelector('span')?.textContent || '' : '';
+                feedbackEl.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+                feedbackEl.innerHTML = `❌ <strong>الإجابة غير صحيحة.</strong><br><strong>الإجابة الصحيحة: ${correctText}</strong><br><span class="text-xs sm:text-sm">${explanation}</span>`;
+            }
+            saveState();
+            renderSidebar();
+        }
+
+        function markLessonComplete(lessonId) {
+            const data = getStudentData();
+            if (!data.completedLessons.includes(lessonId)) {
+                data.completedLessons.push(lessonId);
+                saveState();
+                showToast('رائع! تم تسجيل الدرس كمكتمل 🎉', '✅');
+            } else {
+                saveState();
+                showToast('هذا الدرس مكتمل بالفعل 👍', 'ℹ️');
+            }
+            const unit = CURRICULUM.find(u => u.id === currentUnitId);
+            const lesson = unit.lessons.find(l => l.id === lessonId);
+            renderSidebar();
+            renderLesson(document.getElementById('main-content'), unit, lesson);
+        }
+
+        // --- UNIT QUIZ VIEW ---
+        function renderQuiz(container, unit) {
+            const data = getStudentData();
+            const existing = data.quizScores[unit.id];
+
+            // الاختبار محاولة واحدة فقط: إذا كانت هناك درجة محفوظة، لا نعرض الأسئلة مرة أخرى.
+            if (existing) {
+                const pct = Math.round((existing.score / existing.total) * 100);
+                container.innerHTML = `
+                    <div class="fade-in space-y-6 max-w-3xl mx-auto">
+                        <div class="bg-gradient-to-l from-slate-700 to-slate-900 rounded-3xl p-7 text-white shadow-lg text-center">
+                            <div class="text-4xl mb-3">🔒</div>
+                            <div class="text-xs font-bold text-slate-300 mb-1">${unit.icon} ${unit.title}</div>
+                            <h2 class="text-2xl font-extrabold">لقد أديت هذا الاختبار مسبقاً</h2>
+                            <p class="text-slate-200 text-sm mt-2">لا يمكن إعادة الاختبار مرة أخرى. يمكنك مراجعة نتيجتك والإجابات الصحيحة التي ظهرت لك بعد التسليم.</p>
+                            <div class="mt-5 inline-block bg-white/15 px-5 py-3 rounded-2xl">
+                                <div class="text-sm text-slate-200">النتيجة المسجلة</div>
+                                <div class="text-3xl font-extrabold mt-1">${existing.score} / ${existing.total} <span class="text-lg">(${pct}%)</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-amber-900 text-sm font-semibold text-center">
+                            تم إغلاق هذا الاختبار بعد تسجيل إجاباتك، ولا يتوفر زر لإعادة المحاولة.
+                        </div>
+                        <button type="button" onclick="showView('dashboard')" class="w-full px-5 py-3 bg-slate-900 text-white rounded-xl font-bold">العودة إلى لوحة المتابعة 📊</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const questionsHtml = unit.quiz.questions.map((q, qIdx) => `
+                <div id="quiz-question-${qIdx}" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                    <div class="font-bold text-slate-900 text-sm sm:text-base">
+                        <span class="inline-block bg-brand-100 text-brand-800 text-xs font-extrabold px-2.5 py-0.5 rounded-full ml-2">س ${qIdx + 1}</span>
+                        ${q.q}
+                    </div>
+                    <div class="space-y-2">
+                        ${q.options.map((opt, oIdx) => `
+                            <label id="quiz-option-${qIdx}-${oIdx}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                                <input type="radio" name="q_${qIdx}" value="${oIdx}" class="w-4 h-4 text-brand-600 focus:ring-brand-500">
+                                <span class="text-sm font-semibold text-slate-700 flex-1">${opt}</span>
+                                <span class="quiz-option-mark font-extrabold"></span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-feedback-${qIdx}" class="hidden rounded-xl p-3 text-sm font-semibold"></div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="fade-in space-y-6 max-w-3xl mx-auto">
+                    <div class="bg-gradient-to-l from-amber-500 to-orange-500 rounded-3xl p-6 text-white shadow-lg">
+                        <div class="text-xs font-bold text-amber-100 mb-1">${unit.icon} ${unit.title}</div>
+                        <h2 class="text-2xl font-extrabold">${unit.quiz.title}</h2>
+                        <p class="text-amber-50 text-sm mt-1">أجب عن جميع الأسئلة ثم اضغط «تصحيح الاختبار» لمعرفة نتيجتك والإجابات الصحيحة.</p>
+                        ${existing ? `<div class="mt-3 inline-block bg-white/20 px-4 py-1.5 rounded-full text-xs font-bold">آخر درجة مسجلة لك: ${existing.score} من ${existing.total}</div>` : ''}
+                    </div>
+
+                    <form id="quiz-form" class="space-y-4">
+                        ${questionsHtml}
+                        <div id="quiz-result-box" class="hidden rounded-3xl p-6 text-center shadow-sm border"></div>
+                        <button id="quiz-submit-btn" type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-4 rounded-2xl shadow-lg transition text-lg">
+                            تصحيح الاختبار وحفظ الدرجة ✅
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            let quizSubmitted = false;
+            document.getElementById('quiz-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (quizSubmitted) return;
+                let score = 0;
+                const total = unit.quiz.questions.length;
+                let unanswered = 0;
+                const answers = [];
+
+                unit.quiz.questions.forEach((q, qIdx) => {
+                    const selected = document.querySelector(`input[name="q_${qIdx}"]:checked`);
+                    if (!selected) unanswered++;
+                    const selectedIdx = selected ? parseInt(selected.value, 10) : -1;
+                    const isCorrect = selectedIdx === q.answer;
+                    if (isCorrect) score++;
+                    answers.push({ selectedIdx, isCorrect, correctIdx: q.answer, options: q.options });
+                });
+
+                if (unanswered > 0) {
+                    showToast(`يرجى الإجابة عن جميع الأسئلة (بقي ${unanswered})`, '⚠️');
+                    return;
+                }
+
+                quizSubmitted = true;
+                const submittedAt = new Date().toISOString();
+                const attempt = {
+                    unitId: unit.id,
+                    unitTitle: unit.quiz.title,
+                    score, total,
+                    submittedAt,
+                    answers: answers.map((a, idx) => ({
+                        question: unit.quiz.questions[idx].question,
+                        selectedIdx: a.selectedIdx,
+                        selectedText: a.selectedIdx >= 0 ? a.options[a.selectedIdx] : 'لم تتم الإجابة',
+                        correctIdx: a.correctIdx,
+                        correctText: a.options[a.correctIdx],
+                        isCorrect: a.isCorrect
+                    }))
+                };
+                data.quizScores[unit.id] = attempt;
+                if (!Array.isArray(data.quizHistory)) data.quizHistory = [];
+                data.quizHistory.push(attempt);
+                saveState();
+                renderSidebar();
+
+                answers.forEach((answer, qIdx) => {
+                    const feedback = document.getElementById(`quiz-feedback-${qIdx}`);
+                    feedback.classList.remove('hidden');
+                    if (answer.isCorrect) {
+                        feedback.classList.add('bg-emerald-50', 'text-emerald-800');
+                        feedback.innerHTML = '✅ إجابة صحيحة، أحسنت!';
+                    } else {
+                        feedback.classList.add('bg-rose-50', 'text-rose-800');
+                        feedback.innerHTML = `❌ إجابتك غير صحيحة. <strong>الإجابة الصحيحة: ${answer.options[answer.correctIdx]}</strong>`;
+                    }
+                    answer.options.forEach((opt, oIdx) => {
+                        const label = document.getElementById(`quiz-option-${qIdx}-${oIdx}`);
+                        const radio = label.querySelector('input');
+                        radio.disabled = true;
+                        const mark = label.querySelector('.quiz-option-mark');
+                        if (oIdx === answer.correctIdx) {
+                            label.classList.add('border-emerald-400', 'bg-emerald-50');
+                            mark.textContent = '✓ صحيحة';
+                            mark.classList.add('text-emerald-700');
+                        } else if (oIdx === answer.selectedIdx) {
+                            label.classList.add('border-rose-400', 'bg-rose-50');
+                            mark.textContent = '✕ إجابتك';
+                            mark.classList.add('text-rose-700');
+                        }
+                    });
+                });
+
+                const pct = Math.round((score / total) * 100);
+                const resultBox = document.getElementById('quiz-result-box');
+                resultBox.classList.remove('hidden');
+                resultBox.classList.add(pct >= 50 ? 'bg-emerald-50' : 'bg-amber-50', pct >= 50 ? 'border-emerald-300' : 'border-amber-300');
+                resultBox.innerHTML = `
+                    <div class="text-4xl mb-2">${pct >= 80 ? '🏆' : (pct >= 50 ? '🎉' : '💪')}</div>
+                    <h3 class="text-2xl font-extrabold text-slate-900">نتيجتك: ${score} من ${total} (${pct}%)</h3>
+                    <p class="text-slate-600 text-sm mt-1">${pct >= 80 ? 'ممتاز جداً! لقد أتقنت هذه الوحدة.' : (pct >= 50 ? 'أحسنت! تم فتح شارة الوحدة.' : 'راجع الإجابات الصحيحة للاستفادة من التصحيح.')}</p>
+                    <div class="flex justify-center gap-2 mt-4">
+                        <button type="button" onclick="showView('dashboard')" class="px-5 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition">العودة إلى لوحة المتابعة 📊</button>
+                    </div>
+                `;
+                document.getElementById('quiz-submit-btn').classList.add('hidden');
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast(`تم حفظ درجتك: ${score}/${total}`, '🎯');
+            });
+        }
+
+        // ------------------------------------------------------------
+        // 5. INITIALIZATION
+        // ------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            appState.currentStudent = null;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Error clearing currentStudent:', e);
+            }
+
+            updateTeacherHeaderControls();
+            renderExistingStudentsList();
+
+            const nameInput = document.getElementById('student-name-input');
+            if (nameInput) nameInput.value = '';
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        });
+
+        function logoutStudent() {
+            appState.currentStudent = null;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Error saving logout state:', e);
+            }
+            document.getElementById('app-shell').classList.add('hidden');
+            const nameInput = document.getElementById('student-name-input');
+            if (nameInput) nameInput.value = '';
+            renderExistingStudentsList();
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast('تم تسجيل الخروج', '👋');
+        }
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('student-name-input').value.trim();
+            if (val) loginAs(val);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateTeacherHeaderControls();
+            renderExistingStudentsList();
+            if (appState.currentStudent && appState.students[appState.currentStudent]) {
+                loginAs(appState.currentStudent);
+            }
+        });
+    </script>
+
+    <!-- ==================== FIREBASE FIRESTORE INTEGRATION ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            getDocs,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyApVAwhGVrhXrPq_LEmFVDrnjcbl-a5Z8Y",
+            authDomain: "tech11pal.firebaseapp.com",
+            projectId: "tech11pal",
+            storageBucket: "tech11pal.firebasestorage.app",
+            messagingSenderId: "619358210762",
+            appId: "1:619358210762:web:32babe6a9183cfb96d0233",
+            measurementId: "G-6FMLR6DXVQ"
+        };
+
+        const COLLECTION_NAME = "tech11_students";
+
+        function toStudentDocId(name) {
+            const bytes = new TextEncoder().encode(String(name).trim());
+            let hex = "";
+            for (let i = 0; i < bytes.length; i++) {
+                hex += bytes[i].toString(16).padStart(2, "0");
+            }
+            return "stu_" + hex.slice(0, 280);
+        }
+
+        let db = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            window.__CLOUD_READY__ = true;
+            updateCloudStatusUI("connected", "متصل بـ Firestore");
+        } catch (err) {
+            console.error("Firebase initialization failed:", err);
+            updateCloudStatusUI("offline", "وضع محلي فقط");
+        }
+
+        window.__syncStudentToCloud__ = async function(studentName, payload) {
+            if (!db || !studentName || studentName === "المعلم") return;
+            updateCloudStatusUI("syncing", "جاري الحفظ سحابياً...");
+            try {
+                const docRef = doc(db, COLLECTION_NAME, toStudentDocId(studentName));
+                await setDoc(docRef, {
+                    studentName: studentName,
+                    completedLessons: payload.completedLessons || [],
+                    solvedExercises: payload.solvedExercises || {},
+                    quizScores: payload.quizScores || {},
+                    quizHistory: payload.quizHistory || [],
+                    overallPct: payload.overallPct || 0,
+                    updatedAt: payload.updatedAt || new Date().toISOString()
+                }, { merge: true });
+                updateCloudStatusUI("connected", "متصل بـ Firestore");
+            } catch (err) {
+                console.error("Error syncing student to Firestore:", err);
+                updateCloudStatusUI("offline", "تعذر المزامنة السحابية");
+                throw err;
+            }
+        };
+
+        window.__fetchAllStudentsFromCloud__ = async function(shouldReRenderTeacher = false) {
+            if (!db) return;
+            updateCloudStatusUI("syncing", "جاري جلب البيانات...");
+            try {
+                const snapshot = await getDocs(collection(db, COLLECTION_NAME));
+                let mergedCount = 0;
+
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    if (d && d.studentName) {
+                        const sName = String(d.studentName).trim();
+                        if (!sName || sName === "المعلم") return;
+                        mergedCount++;
+
+                        const localEntry = appState.students[sName] || {
+                            completedLessons: [],
+                            solvedExercises: {},
+                            quizScores: {},
+                            quizHistory: [],
+                            updatedAt: ""
+                        };
+
+                        const unionLessons = Array.from(new Set([
+                            ...(localEntry.completedLessons || []),
+                            ...(Array.isArray(d.completedLessons) ? d.completedLessons : [])
+                        ]));
+
+                        const mergedExercises = { ...(d.solvedExercises || {}), ...(localEntry.solvedExercises || {}) };
+                        Object.keys(d.solvedExercises || {}).forEach(k => {
+                            if (d.solvedExercises[k] === true) mergedExercises[k] = true;
+                        });
+
+                        const mergedQuizzes = { ...(d.quizScores || {}) };
+                        Object.keys(localEntry.quizScores || {}).forEach(uKey => {
+                            const locQ = localEntry.quizScores[uKey];
+                            const cldQ = mergedQuizzes[uKey];
+                            if (!cldQ || (locQ && typeof locQ.score === "number" && locQ.score > cldQ.score)) {
+                                mergedQuizzes[uKey] = locQ;
+                            }
+                        });
+
+                        const mergedHistory = [...(d.quizHistory || [])];
+                        (localEntry.quizHistory || []).forEach(item => {
+                            if (!mergedHistory.some(x => x && item && x.unitId === item.unitId && x.submittedAt === item.submittedAt)) mergedHistory.push(item);
+                        });
+
+                        appState.students[sName] = {
+                            completedLessons: unionLessons,
+                            solvedExercises: mergedExercises,
+                            quizScores: mergedQuizzes,
+                            quizHistory: mergedHistory,
+                            updatedAt: d.updatedAt || localEntry.updatedAt || new Date().toISOString()
+                        };
+                    }
+                });
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateCloudStatusUI("connected", "متصل بـ Firestore");
+                renderExistingStudentsList();
+
+                if (shouldReRenderTeacher && currentView === "teacher" && isTeacherModeUnlocked()) {
+                    renderTeacherDashboard(document.getElementById("main-content"));
+                }
+                return mergedCount;
+            } catch (err) {
+                console.error("Error reading students from Firestore:", err);
+                updateCloudStatusUI("offline", "وضع محلي فقط");
+                return 0;
+            }
+        };
+
+        window.__deleteStudentFromCloud__ = async function(studentName) {
+            if (!db || !studentName) return;
+            try {
+                await deleteDoc(doc(db, COLLECTION_NAME, toStudentDocId(studentName)));
+                updateCloudStatusUI("connected", "متصل بـ Firestore");
+            } catch (err) {
+                console.error("Error deleting student from Firestore:", err);
+            }
+        };
+
+        window.__fetchAllStudentsFromCloud__(true);
+    </script>
+</body>
+</html>
